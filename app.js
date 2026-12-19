@@ -450,7 +450,89 @@
   renderStudent(0);
 
   /* ========================================================================
-     7. Scroll Navigation, Keyboard Controls, Theme & Fullscreen
+     7. Section 06 — Weather (Photorealistic Kinetic Showcase)
+     ======================================================================== */
+  const weatherData = window.CLASS_WEATHER || [];
+  const weatherStage = document.getElementById('weather-stage');
+  const weatherQuestionStage = document.getElementById('weather-question-stage');
+  const weatherAskToggle = document.getElementById('weather-ask-toggle');
+  const weatherHero = document.getElementById('weather-hero');
+  const weatherPhoto = document.getElementById('weather-photo');
+  const weatherCaption = document.getElementById('weather-caption');
+  const weatherWord = document.getElementById('weather-word');
+  const weatherCounter = document.getElementById('weather-counter');
+  const weatherStrip = document.getElementById('weather-strip');
+
+  let activeWeatherIdx = 0;
+  let weatherAskMode = false;
+
+  weatherData.forEach((w) => {
+    const img = new Image();
+    img.src = w.photo;
+  });
+
+  const weatherThumbEls = weatherData.map((w, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'weather-thumb';
+    btn.type = 'button';
+    btn.style.setProperty('--w-accent', w.accent);
+    btn.innerHTML =
+      `<img class="weather-thumb-img" src="${w.photo}" alt="${w.label}" draggable="false" />` +
+      `<span class="weather-thumb-label">${w.label}</span>`;
+    btn.addEventListener('click', () => {
+      setWeatherAskMode(false);
+      renderWeather(idx);
+    });
+    weatherStrip.appendChild(btn);
+    return btn;
+  });
+
+  function setWeatherAskMode(ask) {
+    weatherAskMode = ask;
+    weatherQuestionStage.hidden = !ask;
+    weatherStage.hidden = ask;
+    weatherAskToggle.classList.toggle('is-sheet', ask);
+    weatherAskToggle.textContent = ask ? 'Show Photos' : 'Ask Question';
+    if (ask) {
+      weatherQuestionStage.querySelectorAll('.q-word').forEach((w) => {
+        w.style.animation = 'none';
+        void w.offsetWidth;
+        w.style.animation = '';
+      });
+    }
+  }
+
+  function renderWeather(idx) {
+    if (!weatherData.length) return;
+    activeWeatherIdx = ((idx % weatherData.length) + weatherData.length) % weatherData.length;
+    const w = weatherData[activeWeatherIdx];
+
+    weatherCounter.textContent =
+      `${String(activeWeatherIdx + 1).padStart(2, '0')} / ${String(weatherData.length).padStart(2, '0')}`;
+    weatherWord.textContent = `${w.word}!`;
+
+    weatherPhoto.classList.remove('is-entering');
+    weatherCaption.classList.remove('is-entering');
+    void weatherPhoto.offsetWidth;
+    weatherPhoto.src = w.photo;
+    weatherPhoto.alt = `${w.label} weather photograph`;
+    weatherPhoto.classList.add('is-entering');
+    weatherCaption.classList.add('is-entering');
+
+    weatherThumbEls.forEach((el, i) => el.classList.toggle('is-active', i === activeWeatherIdx));
+  }
+
+  weatherHero.addEventListener('click', () => renderWeather(activeWeatherIdx + 1));
+  weatherQuestionStage.addEventListener('click', () => {
+    setWeatherAskMode(false);
+    renderWeather(activeWeatherIdx);
+  });
+  weatherAskToggle.addEventListener('click', () => setWeatherAskMode(!weatherAskMode));
+
+  renderWeather(0);
+
+  /* ========================================================================
+     8. Scroll Navigation, Keyboard Controls, Theme & Fullscreen
      ======================================================================== */
   const deck = document.getElementById('deck');
   const slides = Array.from(document.querySelectorAll('.slide'));
@@ -499,6 +581,14 @@
       else if (activeSection === 2) renderMonth(activeMonthIdx + delta);
       else if (activeSection === 3) renderOrdinal(activeOrdinalIdx + delta);
       else if (activeSection === 4) renderStudent(studentIndex + delta);
+      else if (activeSection === 5) {
+        if (weatherAskMode) {
+          setWeatherAskMode(false);
+          renderWeather(activeWeatherIdx);
+        } else {
+          renderWeather(activeWeatherIdx + delta);
+        }
+      }
     } else if (e.code === 'ArrowDown') {
       e.preventDefault();
       if (activeSection < slides.length - 1) goToSection(activeSection + 1);

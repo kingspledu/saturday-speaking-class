@@ -45,6 +45,9 @@
       <button class="pill" data-target="section-birthdays" type="button">
         <span class="pill-num">05</span><span>Birthdays</span>
       </button>
+      <button class="pill" data-target="section-weather" type="button">
+        <span class="pill-num">06</span><span>Weather</span>
+      </button>
     </nav>
 
     <div class="chrome-actions">
@@ -285,10 +288,58 @@
         </button>
       </footer>
     </section>
+
+    <!-- ============================================================
+         SECTION 06 · WEATHER (PHOTOREALISTIC KINETIC SHOWCASE)
+         ============================================================ -->
+    <section class="slide slide-weather" id="section-weather" data-section="5">
+      <div class="section-header">
+        <div class="section-meta">
+          <span class="meta-tag">06 · WEATHER</span>
+          <span class="meta-sep">/</span>
+          <span>HOW'S THE WEATHER TODAY?</span>
+        </div>
+        <div class="section-tools">
+          <button class="text-toggle" id="weather-ask-toggle" type="button">Ask Question</button>
+          <span class="bday-counter" id="weather-counter">01 / 06</span>
+        </div>
+      </div>
+
+      <!-- Optional Question Prompt Overlay -->
+      <div class="weather-question-stage" id="weather-question-stage" role="button" tabindex="0" hidden>
+        <div class="eyebrow-row">
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-text">ASK TOGETHER</span>
+          <span class="eyebrow-line"></span>
+        </div>
+        <h2 class="kinetic-question">
+          <span class="q-word" style="--qi:0">How's</span>
+          <span class="q-word" style="--qi:1">the</span>
+          <span class="q-word is-accent" style="--qi:2">weather</span>
+          <span class="q-word" style="--qi:3">today?</span>
+        </h2>
+        <p class="hint-text">Click anywhere or press <kbd>Space</kbd> to see the weather</p>
+      </div>
+
+      <!-- Main Weather Photo Stage -->
+      <div class="weather-stage" id="weather-stage">
+        <div class="weather-hero" id="weather-hero" role="button" tabindex="0" aria-label="Click for next weather">
+          <img id="weather-photo" class="weather-photo" src="assets/weather/sunny.jpg" alt="Sunny weather photograph" draggable="false" />
+          <div class="weather-scrim"></div>
+          <div class="weather-caption" id="weather-caption">
+            <span class="weather-eyebrow">IT'S</span>
+            <h2 class="weather-word" id="weather-word">sunny!</h2>
+          </div>
+        </div>
+
+        <div class="weather-strip" id="weather-strip" role="tablist" aria-label="Weather types"></div>
+      </div>
+    </section>
   </main>
 
   <script src="data/calendar.js"></script>
   <script src="data/students.js"></script>
+  <script src="data/weather.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
