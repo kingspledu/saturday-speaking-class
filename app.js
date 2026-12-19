@@ -55,6 +55,8 @@
      ======================================================================== */
   const dateSlide = document.getElementById('section-date');
   const dateStage = document.getElementById('date-stage');
+  const dateEyebrow = document.getElementById('date-eyebrow');
+  const kineticQuestionEl = document.getElementById('kinetic-question');
   const kineticDateEl = document.getElementById('kinetic-date');
   const beatDots = Array.from(document.querySelectorAll('#beat-dots .beat-dot'));
   const dateHint = document.getElementById('date-hint');
@@ -78,33 +80,54 @@
     return span;
   });
 
+  // Steps: 0 = "What's the date today?", 1 = Day, 2 = Month, 3 = Date, 4 = Year, 5 = Full Date Wave
   let dateStep = 0;
 
   function renderDateStep(step) {
-    dateStep = ((step % 5) + 5) % 5;
-    const isAll = dateStep === 4;
+    dateStep = ((step % 6) + 6) % 6;
+    const isQuestion = dateStep === 0;
+    const isAll = dateStep === 5;
     dateSlide.classList.toggle('is-complete', isAll);
 
-    tokenEls.forEach((el, idx) => {
-      el.classList.remove('is-active', 'is-passed', 'is-all');
-      if (isAll) {
-        void el.offsetWidth;
-        el.classList.add('is-all');
-      } else if (idx === dateStep) {
-        el.classList.add('is-active');
-      } else if (idx < dateStep) {
-        el.classList.add('is-passed');
-      }
-    });
+    kineticQuestionEl.hidden = !isQuestion;
+    kineticDateEl.hidden = isQuestion;
+
+    if (isQuestion) {
+      dateEyebrow.textContent = 'ASK TOGETHER';
+      // Replay crisp word-stagger animation when returning to the question
+      kineticQuestionEl.querySelectorAll('.q-word').forEach((w) => {
+        w.style.animation = 'none';
+        void w.offsetWidth;
+        w.style.animation = '';
+      });
+    } else {
+      dateEyebrow.textContent = 'TODAY IS';
+      const tokenIdx = dateStep - 1;
+      tokenEls.forEach((el, idx) => {
+        el.classList.remove('is-active', 'is-passed', 'is-all');
+        if (isAll) {
+          void el.offsetWidth;
+          el.classList.add('is-all');
+        } else if (idx === tokenIdx) {
+          el.classList.add('is-active');
+        } else if (idx < tokenIdx) {
+          el.classList.add('is-passed');
+        }
+      });
+    }
 
     beatDots.forEach((dot, idx) => {
       dot.classList.toggle('is-active', idx === dateStep);
       dot.classList.toggle('is-passed', idx < dateStep);
     });
 
-    dateHint.innerHTML = isAll
-      ? `Read the full date together! · Click or <kbd>Space</kbd> to restart`
-      : `Click anywhere or press <kbd>Space</kbd> for next word`;
+    if (isQuestion) {
+      dateHint.innerHTML = `Click anywhere or press <kbd>Space</kbd> to answer`;
+    } else if (isAll) {
+      dateHint.innerHTML = `Read the full date together! · Click or <kbd>Space</kbd> to ask again`;
+    } else {
+      dateHint.innerHTML = `Click anywhere or press <kbd>Space</kbd> for next word`;
+    }
   }
 
   dateStage.addEventListener('click', (e) => {

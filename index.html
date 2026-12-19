@@ -85,17 +85,25 @@
           <span class="eyebrow-line"></span>
         </div>
 
-        <h1 class="kinetic-date" id="kinetic-date" aria-live="polite"></h1>
+        <h1 class="kinetic-question" id="kinetic-question" aria-live="polite">
+          <span class="q-word" style="--qi:0">What's</span>
+          <span class="q-word" style="--qi:1">the</span>
+          <span class="q-word is-accent" style="--qi:2">date</span>
+          <span class="q-word" style="--qi:3">today?</span>
+        </h1>
+
+        <h1 class="kinetic-date" id="kinetic-date" aria-live="polite" hidden></h1>
 
         <div class="date-controls">
           <div class="beat-dots" id="beat-dots" aria-label="Reading step progress">
-            <button class="beat-dot" data-step="0" type="button" aria-label="Day of week"></button>
-            <button class="beat-dot" data-step="1" type="button" aria-label="Month"></button>
-            <button class="beat-dot" data-step="2" type="button" aria-label="Day"></button>
-            <button class="beat-dot" data-step="3" type="button" aria-label="Year"></button>
-            <button class="beat-dot beat-dot-all" data-step="4" type="button" aria-label="Read all together"></button>
+            <button class="beat-dot beat-dot-q" data-step="0" type="button" aria-label="Question: What's the date today?"></button>
+            <button class="beat-dot" data-step="1" type="button" aria-label="Day of week"></button>
+            <button class="beat-dot" data-step="2" type="button" aria-label="Month"></button>
+            <button class="beat-dot" data-step="3" type="button" aria-label="Day"></button>
+            <button class="beat-dot" data-step="4" type="button" aria-label="Year"></button>
+            <button class="beat-dot beat-dot-all" data-step="5" type="button" aria-label="Read all together"></button>
           </div>
-          <p class="hint-text" id="date-hint">Click anywhere or press <kbd>Space</kbd> to step through</p>
+          <p class="hint-text" id="date-hint">Click anywhere or press <kbd>Space</kbd> to answer</p>
         </div>
       </div>
 

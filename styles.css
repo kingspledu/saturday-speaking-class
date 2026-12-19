@@ -350,6 +350,49 @@ kbd {
   background: var(--accent);
 }
 
+.kinetic-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.14em 0.28em;
+  font-size: clamp(3.1rem, 7.6vw, 7.2rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  max-width: 1180px;
+}
+
+.kinetic-question[hidden],
+.kinetic-date[hidden] {
+  display: none;
+}
+
+.q-word {
+  display: inline-block;
+  animation: questionWordIn 0.72s var(--ease-spring) both;
+  animation-delay: calc(var(--qi) * 85ms);
+}
+
+.q-word.is-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  color: var(--accent);
+}
+
+@keyframes questionWordIn {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .kinetic-date {
   display: flex;
   flex-wrap: wrap;
