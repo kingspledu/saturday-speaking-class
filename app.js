@@ -216,8 +216,12 @@
   const reviewVacationPill = document.getElementById('review-vacation-pill');
   const reviewMonthActive = document.getElementById('review-month-active');
   const reviewMonthEvents = document.getElementById('review-month-events');
-  const reviewOrdCol1 = document.getElementById('review-ord-col-1');
-  const reviewOrdCol2 = document.getElementById('review-ord-col-2');
+  const ordDialWindow = document.getElementById('ord-dial-window');
+  const ordDialDrum = document.getElementById('ord-dial-drum');
+  const dialPrevBtn = document.getElementById('dial-prev');
+  const dialNextBtn = document.getElementById('dial-next');
+  const dialFirstBtn = document.getElementById('dial-first');
+  const dialTodayBtn = document.getElementById('dial-today');
   const reviewPanels = Array.from(document.querySelectorAll('.review-panel'));
   const zoomBtns = Array.from(document.querySelectorAll('.panel-zoom-btn'));
 
@@ -296,26 +300,109 @@
     updateReviewReadout();
   }
 
-  // Panel 3: 1st-16th (left) and 17th-31st (right)
-  const rOrdEls = ordinalsData.map((o, idx) => {
+  // Panel 3: 3D Kinetic Rotating Drum Dial (1st — 31st)
+  const dialItemEls = ordinalsData.map((o, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'rord-row' + (o.tricky ? ' is-tricky' : '') + (o.num === now.getDate() ? ' is-today' : '');
+    btn.className = 'dial-item' + (o.tricky ? ' is-tricky' : '');
     btn.type = 'button';
     btn.innerHTML =
-      `<span class="rord-num">${o.short}</span>` +
-      `<span class="rord-dash">—</span>` +
-      `<span class="rord-word">${o.word}</span>`;
-    btn.addEventListener('click', () => selectReviewOrdinal(idx));
-    if (idx < 16) reviewOrdCol1.appendChild(btn);
-    else reviewOrdCol2.appendChild(btn);
+      `<span class="dial-item-num">${o.short}</span>` +
+      `<span class="dial-item-word">${o.word}</span>` +
+      (o.num === now.getDate() ? `<span class="dial-today-dot" title="Today's date"></span>` : '');
+    btn.addEventListener('click', () => {
+      if (dialDragged) return;
+      selectReviewOrdinal(idx);
+    });
+    ordDialDrum.appendChild(btn);
     return btn;
   });
 
   function selectReviewOrdinal(idx) {
-    activeOrdinalIdx = ((idx % ordinalsData.length) + ordinalsData.length) % ordinalsData.length;
-    rOrdEls.forEach((el, i) => el.classList.toggle('is-active', i === activeOrdinalIdx));
+    const total = ordinalsData.length;
+    if (!total) return;
+    activeOrdinalIdx = ((idx % total) + total) % total;
+
+    dialItemEls.forEach((el, i) => {
+      // Shortest circular distance around the 31-item drum
+      let diff = i - activeOrdinalIdx;
+      if (diff > total / 2) diff -= total;
+      if (diff < -total / 2) diff += total;
+
+      const absD = Math.abs(diff);
+      if (absD > 4) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        el.style.transform = `translateY(${diff > 0 ? 220 : -220}px) rotateX(${diff > 0 ? -68 : 68}deg) scale(0.72)`;
+      } else {
+        const y = diff * 54;
+        const rotX = -diff * 17;
+        const scale = Math.max(0.76, 1 - absD * 0.065);
+        const opacity = absD === 0 ? 1 : Math.max(0.16, 0.84 - absD * 0.19);
+        el.style.opacity = String(opacity);
+        el.style.pointerEvents = 'auto';
+        el.style.transform = `translateY(${y}px) rotateX(${rotX}deg) scale(${scale})`;
+      }
+      el.classList.toggle('is-center', diff === 0);
+    });
+
     updateReviewReadout();
   }
+
+  // Smooth touch/pointer vertical drag to spin the dial + mouse wheel support
+  let dialStartY = 0;
+  let dialAccumY = 0;
+  let dialDragging = false;
+  let dialDragged = false;
+
+  ordDialWindow.addEventListener('pointerdown', (e) => {
+    dialDragging = true;
+    dialDragged = false;
+    dialStartY = e.clientY;
+    dialAccumY = 0;
+    ordDialWindow.setPointerCapture?.(e.pointerId);
+  });
+
+  ordDialWindow.addEventListener('pointermove', (e) => {
+    if (!dialDragging) return;
+    const dy = e.clientY - dialStartY;
+    dialStartY = e.clientY;
+    dialAccumY += dy;
+    const stepPx = 36;
+    if (Math.abs(dialAccumY) >= stepPx) {
+      const steps = Math.trunc(dialAccumY / stepPx);
+      dialAccumY -= steps * stepPx;
+      dialDragged = true;
+      selectReviewOrdinal(activeOrdinalIdx - steps);
+    }
+  });
+
+  const endDialDrag = () => {
+    if (!dialDragging) return;
+    dialDragging = false;
+    setTimeout(() => { dialDragged = false; }, 60);
+  };
+  ordDialWindow.addEventListener('pointerup', endDialDrag);
+  ordDialWindow.addEventListener('pointercancel', endDialDrag);
+
+  // Mouse wheel spinning over the dial (stops page scroll while spinning!)
+  let wheelLock = 0;
+  ordDialWindow.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const t = Date.now();
+      if (t - wheelLock < 75) return;
+      wheelLock = t;
+      selectReviewOrdinal(activeOrdinalIdx + (e.deltaY > 0 ? 1 : -1));
+    },
+    { passive: false }
+  );
+
+  dialPrevBtn.addEventListener('click', () => selectReviewOrdinal(activeOrdinalIdx - 1));
+  dialNextBtn.addEventListener('click', () => selectReviewOrdinal(activeOrdinalIdx + 1));
+  dialFirstBtn.addEventListener('click', () => selectReviewOrdinal(0));
+  dialTodayBtn.addEventListener('click', () => selectReviewOrdinal(Math.min(Math.max(now.getDate() - 1, 0), 30)));
 
   // Zoom / unzoom any of the 3 panels
   function setZoomedPanel(panelName) {

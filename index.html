@@ -172,7 +172,7 @@
           <div class="review-months-grid" id="review-months-grid"></div>
         </article>
 
-        <!-- PANEL 3: ORDINAL NUMBERS (1ST - 31ST, 2 COLUMNS) -->
+        <!-- PANEL 3: ORDINAL NUMBERS (1ST - 31ST KINETIC ROTATING DIAL) -->
         <article class="review-panel panel-ordinals" data-panel="ordinals">
           <header class="panel-head">
             <div class="panel-title-wrap">
@@ -185,9 +185,20 @@
             </div>
           </header>
 
-          <div class="review-ordinals-cols">
-            <div class="review-ord-col" id="review-ord-col-1"></div>
-            <div class="review-ord-col" id="review-ord-col-2"></div>
+          <div class="ord-dial-stage" id="ord-dial-stage" aria-label="Rotating ordinal numbers dial from 1st to 31st">
+            <div class="ord-dial-window" id="ord-dial-window">
+              <div class="ord-dial-focus-band" aria-hidden="true"></div>
+              <div class="ord-dial-drum" id="ord-dial-drum"></div>
+              <div class="ord-dial-fade-top" aria-hidden="true"></div>
+              <div class="ord-dial-fade-bottom" aria-hidden="true"></div>
+            </div>
+
+            <div class="ord-dial-controls">
+              <button class="dial-btn" id="dial-prev" type="button" aria-label="Previous date" title="Previous">▲</button>
+              <button class="dial-pill-btn" id="dial-first" type="button" title="Jump to 1st">1st</button>
+              <button class="dial-pill-btn" id="dial-today" type="button" title="Jump to Today">Today</button>
+              <button class="dial-btn" id="dial-next" type="button" aria-label="Next date" title="Next">▼</button>
+            </div>
           </div>
         </article>
       </div>

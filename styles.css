@@ -2147,70 +2147,190 @@ kbd {
   max-width: 100%;
 }
 
-/* Panel 3: 2-Column Ordinal Numbers 1st-16th | 17th-31st */
-.review-ordinals-cols {
+/* Panel 3: 3D Mechanical Kinetic Rotating Dial (1st — 31st) */
+.ord-dial-stage {
   flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 10px;
   min-height: 0;
 }
 
-.review-ord-col {
-  display: grid;
-  grid-template-rows: repeat(16, 1fr);
-  gap: 2px;
-  min-height: 0;
+.ord-dial-window {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  perspective: 720px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
 }
 
-.rord-row {
+.ord-dial-window:active {
+  cursor: grabbing;
+}
+
+.ord-dial-focus-band {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 62px;
+  transform: translateY(-50%);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ord-dial-drum {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.dial-item {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 58px;
+  margin-top: -29px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 14px;
+  border-radius: 12px;
+  will-change: transform, opacity;
+  transition: transform 0.38s var(--ease-kinetic), opacity 0.32s var(--ease-kinetic), color 0.25s;
+}
+
+.dial-item-num {
+  font-family: var(--font-mono);
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+  font-weight: 700;
+  min-width: 50px;
+  text-align: right;
+  color: var(--ink-muted);
+  transition: color 0.25s, transform 0.3s var(--ease-spring);
+}
+
+.dial-item-word {
+  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  min-width: 140px;
+  text-align: left;
+  transition: color 0.25s;
+}
+
+.dial-item.is-center .dial-item-num {
+  color: var(--accent);
+  transform: scale(1.12);
+}
+
+.dial-item.is-center .dial-item-word {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+  color: var(--ink);
+}
+
+.dial-item.is-tricky:not(.is-center) .dial-item-num {
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink-muted));
+}
+
+.dial-today-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.ord-dial-fade-top,
+.ord-dial-fade-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 74px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ord-dial-fade-top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--bg) 8%, transparent 100%);
+}
+
+.ord-dial-fade-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--bg) 8%, transparent 100%);
+}
+
+.ord-dial-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  border-radius: 7px;
-  text-align: left;
-  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 65%, transparent);
-  transition: background-color 0.18s, color 0.18s, transform 0.2s var(--ease-spring);
+  justify-content: center;
+  gap: 8px;
 }
 
-.rord-row:hover {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+.dial-btn {
+  width: 42px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease-spring);
 }
 
-.rord-row.is-today:not(.is-active) {
-  background: var(--accent-soft);
-}
-
-.rord-row.is-active {
+.dial-btn:hover {
   background: var(--ink);
   color: var(--bg);
-  border-bottom-color: transparent;
-  transform: scale(1.02);
+  border-color: var(--ink);
 }
 
-.rord-num {
+.dial-btn:active {
+  transform: scale(0.93);
+}
+
+.dial-pill-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--bg);
   font-family: var(--font-mono);
-  font-size: clamp(10.5px, 1vw, 12.5px);
+  font-size: 11px;
   font-weight: 700;
-  min-width: 30px;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  transition: all 0.2s;
 }
 
-.rord-row.is-tricky:not(.is-active) .rord-num {
-  color: var(--accent);
+.dial-pill-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
-.rord-dash {
-  opacity: 0.35;
-  font-size: 10px;
-}
-
-.rord-word {
-  font-size: clamp(11px, 1.05vw, 13px);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.dial-pill-btn:active {
+  transform: scale(0.95);
 }
 
 @media (max-width: 860px) {
