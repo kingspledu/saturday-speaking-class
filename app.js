@@ -647,7 +647,7 @@
   const colorsSlideStage = document.getElementById('colors-slide-stage');
   const colorsChartGrid = document.getElementById('colors-chart-grid');
   const colorsFooter = document.getElementById('colors-footer');
-  const colorSvgWrap = document.getElementById('color-svg-wrap');
+  const colorPhoto = document.getElementById('color-photo');
   const colorObjectWord = document.getElementById('color-object-word');
   const colorNameText = document.getElementById('color-name-text');
   const colorsCounter = document.getElementById('colors-counter');
@@ -672,6 +672,11 @@
   let colorStage = 0; // 0 = Slide (object), 1 = Word, 2 = Word + Color
   let isColorsChartMode = false;
   let colorDotEls = [];
+
+  rawColors.forEach((item) => {
+    const img = new Image();
+    img.src = item.photo;
+  });
 
   function rebuildColorsUI() {
     // Rebuild bottom number dots
@@ -700,7 +705,7 @@
       card.style.setProperty('--item-color', item.hex);
       card.style.setProperty('--item-ink', item.inkOnColor);
       card.innerHTML =
-        `<div class="chart-obj-svg">${item.svg}</div>` +
+        `<div class="chart-obj-photo-wrap"><img class="chart-obj-photo" src="${item.photo}" alt="${item.word}" draggable="false" /></div>` +
         `<div class="chart-obj-word">${item.word}</div>` +
         `<span class="chart-obj-color">${item.colorName}</span>`;
       card.addEventListener('click', () => {
@@ -713,7 +718,7 @@
 
   function renderColorItem(idx, stage = 0) {
     if (!randomColors.length) return;
-    const itemChanged = idx !== colorIdx || !colorSvgWrap.innerHTML;
+    const itemChanged = idx !== colorIdx || !colorPhoto.getAttribute('src');
     colorIdx = ((idx % randomColors.length) + randomColors.length) % randomColors.length;
     colorStage = stage;
     const item = randomColors[colorIdx];
@@ -725,11 +730,12 @@
     colorsSlideStage.style.setProperty('--item-color', item.hex);
     colorsSlideStage.style.setProperty('--item-ink', item.inkOnColor);
 
-    if (itemChanged) {
-      colorSvgWrap.classList.remove('is-entering');
-      void colorSvgWrap.offsetWidth;
-      colorSvgWrap.innerHTML = item.svg;
-      colorSvgWrap.classList.add('is-entering');
+    if (itemChanged || colorPhoto.getAttribute('src') !== item.photo) {
+      colorPhoto.classList.remove('is-entering');
+      void colorPhoto.offsetWidth;
+      colorPhoto.src = item.photo;
+      colorPhoto.alt = `${item.word} photograph`;
+      colorPhoto.classList.add('is-entering');
     }
 
     colorObjectWord.textContent = item.word;

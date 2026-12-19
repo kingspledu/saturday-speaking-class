@@ -1632,20 +1632,23 @@ kbd {
 
 .color-visual-card {
   position: relative;
-  width: clamp(220px, 30vmin, 310px);
-  height: clamp(220px, 30vmin, 310px);
-  border-radius: 34px;
-  border: 1.5px solid var(--hairline);
+  width: min(84vw, 540px);
+  aspect-ratio: 4 / 3;
+  max-height: min(44vh, 390px);
+  border-radius: 26px;
+  border: 2px solid var(--hairline);
   background: var(--bg-elevated);
+  overflow: hidden;
   display: grid;
   place-items: center;
-  transition: transform 0.5s var(--ease-spring), border-color 0.45s, box-shadow 0.45s;
+  box-shadow: 0 18px 42px var(--shadow-ground);
+  transition: transform 0.55s var(--ease-spring), border-color 0.45s, box-shadow 0.45s;
 }
 
 .colors-slide-stage[data-stage="2"] .color-visual-card {
   border-color: var(--item-color, var(--accent));
-  box-shadow: 0 24px 52px color-mix(in srgb, var(--item-color, var(--accent)) 22%, transparent);
-  transform: scale(1.04);
+  box-shadow: 0 26px 56px color-mix(in srgb, var(--item-color, var(--accent)) 32%, transparent);
+  transform: scale(1.035);
 }
 
 .color-aura {
@@ -1660,42 +1663,28 @@ kbd {
 }
 
 .colors-slide-stage[data-stage="2"] .color-aura {
-  opacity: 0.22;
+  opacity: 0.24;
 }
 
-.color-svg-wrap {
+/* Real photo: crisp B&W on Stages 0 & 1, blooms to vivid color on Stage 2! */
+.color-photo {
   position: relative;
   z-index: 2;
-  width: 74%;
-  height: 74%;
-  color: var(--ink);
-}
-
-.color-svg-wrap svg {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
+  filter: grayscale(100%) contrast(1.06);
+  transition: filter 0.65s var(--ease-kinetic), transform 0.65s var(--ease-spring);
 }
 
-/* Monochrome in Stages 0 & 1; floods with true color in Stage 2! */
-.color-svg-wrap .c-fill,
-.color-svg-wrap .c-center,
-.chart-obj-svg .c-center {
-  fill: transparent;
-  transition: fill 0.55s var(--ease-kinetic);
+.colors-slide-stage[data-stage="2"] .color-photo {
+  filter: grayscale(0%) saturate(1.12);
+  transform: scale(1.03);
 }
 
-.colors-slide-stage[data-stage="2"] .color-svg-wrap .c-fill {
-  fill: var(--item-color, var(--accent));
-}
-
-.colors-slide-stage[data-stage="2"] .color-svg-wrap .c-center,
-.chart-obj-card[data-stage="2"] .chart-obj-svg .c-center {
-  fill: #F6D365;
-}
-
-.color-svg-wrap.is-entering {
-  animation: chibiEnter 0.52s var(--ease-spring) both;
+.color-photo.is-entering {
+  animation: weatherPhotoIn 0.55s var(--ease-kinetic) both;
 }
 
 /* Word + Color Reveal Area */
@@ -1804,9 +1793,9 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 18px 12px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 10px 10px 14px;
   border-radius: 20px;
   border: 1.5px solid var(--hairline);
   background: var(--bg-elevated);
@@ -1818,25 +1807,30 @@ kbd {
   border-color: var(--item-color, var(--ink));
 }
 
-.chart-obj-svg {
-  width: clamp(64px, 8vw, 96px);
-  height: clamp(64px, 8vw, 96px);
-  color: var(--ink);
+.chart-obj-card[data-stage="2"] {
+  border-color: var(--item-color, var(--ink));
 }
 
-.chart-obj-svg svg {
+.chart-obj-photo-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.chart-obj-photo {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
+  filter: grayscale(100%) contrast(1.06);
+  transition: filter 0.55s var(--ease-kinetic), transform 0.5s var(--ease-spring);
 }
 
-.chart-obj-svg .c-fill {
-  fill: transparent;
-  transition: fill 0.4s var(--ease-kinetic);
-}
-
-.chart-obj-card[data-stage="2"] .chart-obj-svg .c-fill {
-  fill: var(--item-color, var(--accent));
+.chart-obj-card[data-stage="2"] .chart-obj-photo {
+  filter: grayscale(0%) saturate(1.12);
+  transform: scale(1.04);
 }
 
 .chart-obj-word {
