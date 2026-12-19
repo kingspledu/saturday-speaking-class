@@ -6,7 +6,7 @@
   --bg: #f6f5f0;
   --bg-elevated: #ffffff;
   --ink: #111111;
-  --ink-muted: rgba(17, 17, 17, 0.44);
+  --ink-muted: rgba(17, 17, 17, 0.48);
   --ink-ghost: rgba(17, 17, 17, 0.16);
   --hairline: rgba(17, 17, 17, 0.11);
   --accent: #e84c30;
@@ -25,7 +25,7 @@
   --bg: #0e0e10;
   --bg-elevated: #17171b;
   --ink: #f4f3ee;
-  --ink-muted: rgba(244, 243, 238, 0.5);
+  --ink-muted: rgba(244, 243, 238, 0.54);
   --ink-ghost: rgba(244, 243, 238, 0.16);
   --hairline: rgba(244, 243, 238, 0.12);
   --accent: #ff5e42;
@@ -61,6 +61,17 @@ button {
   cursor: pointer;
 }
 
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  margin: 0 2px;
+}
+
 /* --------------------------------------------------------------------------
    Ambient Kinetic Backdrop
    -------------------------------------------------------------------------- */
@@ -83,15 +94,9 @@ button {
 }
 
 @keyframes slowSpin {
-  from {
-    transform: rotate(0deg) scale(1);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.03);
-  }
-  to {
-    transform: rotate(360deg) scale(1);
-  }
+  from { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.03); }
+  to { transform: rotate(360deg) scale(1); }
 }
 
 /* --------------------------------------------------------------------------
@@ -106,7 +111,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 36px;
+  padding: 18px 34px;
   pointer-events: none;
 }
 
@@ -141,25 +146,29 @@ button {
 .section-pills {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--hairline);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: blur(12px);
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
+  gap: 5px;
+  padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
   transition: background-color 0.3s var(--ease-kinetic), color 0.3s var(--ease-kinetic);
+}
+
+.pill:hover {
+  color: var(--ink);
 }
 
 .pill-num {
@@ -187,7 +196,7 @@ button {
   display: grid;
   place-items: center;
   color: var(--ink-muted);
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(10px);
   transition: transform 0.25s var(--ease-spring), color 0.25s, border-color 0.25s;
 }
@@ -206,10 +215,10 @@ button {
 [data-theme="light"] .icon-sun { display: none; }
 [data-theme="dark"] .icon-moon { display: none; }
 
-/* Right-Edge Scroll Rail */
+/* Right-Edge Scroll Rail (5 sections = 20% each) */
 .side-rail {
   position: fixed;
-  right: 28px;
+  right: 22px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 30;
@@ -217,7 +226,7 @@ button {
 
 .rail-track {
   width: 2px;
-  height: 84px;
+  height: 110px;
   background: var(--hairline);
   border-radius: 2px;
   overflow: hidden;
@@ -225,14 +234,14 @@ button {
 
 .rail-fill {
   width: 100%;
-  height: 50%;
+  height: 20%;
   background: var(--ink);
   border-radius: 2px;
-  transition: transform 0.55s var(--ease-kinetic);
+  transition: transform 0.5s var(--ease-kinetic);
 }
 
 /* --------------------------------------------------------------------------
-   Vertical Scroll-Snap Deck
+   Vertical Scroll-Snap Deck & Shared Section Header
    -------------------------------------------------------------------------- */
 .deck {
   position: relative;
@@ -256,16 +265,42 @@ button {
   scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  padding: 88px 64px 56px;
+  padding: 78px 52px 32px;
+}
+
+.section-header {
+  width: 100%;
+  max-width: 1320px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  color: var(--ink-muted);
+}
+
+.section-meta,
+.section-tools,
+.bday-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meta-sep {
+  opacity: 0.4;
 }
 
 /* ==========================================================================
    SECTION 01 · KINETIC DATE & DAY
    ========================================================================== */
 .slide-date {
-  justify-content: space-between;
+  padding: 88px 64px 44px;
 }
 
 .date-stage {
@@ -315,7 +350,6 @@ button {
   background: var(--accent);
 }
 
-/* Massive Kinetic Date Typography */
 .kinetic-date {
   display: flex;
   flex-wrap: wrap;
@@ -342,7 +376,6 @@ button {
     opacity 0.5s var(--ease-kinetic);
 }
 
-/* Kinetic underline bar under each token */
 .date-token::after {
   content: '';
   position: absolute;
@@ -358,7 +391,6 @@ button {
   opacity: 0;
 }
 
-/* Subtle floating step tag above active token */
 .date-token-tag {
   position: absolute;
   top: -1.65rem;
@@ -376,14 +408,12 @@ button {
   transition: opacity 0.35s var(--ease-kinetic), transform 0.45s var(--ease-spring);
 }
 
-/* State: Already read */
 .date-token.is-passed {
   color: var(--ink);
   opacity: 0.72;
   transform: translateY(0) scale(1);
 }
 
-/* State: Currently highlighted kinetic beat */
 .date-token.is-active {
   color: var(--ink);
   opacity: 1;
@@ -400,7 +430,6 @@ button {
   transform: translateX(-50%) translateY(0);
 }
 
-/* State: Full sentence read-aloud wave */
 .date-token.is-all {
   color: var(--ink);
   opacity: 1;
@@ -425,7 +454,6 @@ button {
   font-weight: 400;
 }
 
-/* Beat Progress Dots */
 .date-controls {
   display: flex;
   flex-direction: column;
@@ -447,37 +475,15 @@ button {
   transition: width 0.4s var(--ease-spring), background-color 0.35s var(--ease-kinetic);
 }
 
-.beat-dot.is-passed {
-  background: var(--ink-muted);
-}
-
-.beat-dot.is-active {
-  width: 28px;
-  background: var(--accent);
-}
-
-.beat-dot-all.is-active {
-  width: 36px;
-}
+.beat-dot.is-passed { background: var(--ink-muted); }
+.beat-dot.is-active { width: 28px; background: var(--accent); }
+.beat-dot-all.is-active { width: 36px; }
 
 .hint-text {
   font-size: 13px;
   color: var(--ink-muted);
-  letter-spacing: 0.01em;
 }
 
-.hint-text kbd {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  border: 1px solid var(--hairline);
-  background: var(--bg-elevated);
-  color: var(--ink);
-  margin: 0 2px;
-}
-
-/* Bottom Scroll Cue */
 .scroll-cue {
   display: inline-flex;
   flex-direction: column;
@@ -487,7 +493,7 @@ button {
   font-size: 11px;
   letter-spacing: 0.18em;
   color: var(--ink-muted);
-  padding: 8px 16px;
+  padding: 6px 16px;
   transition: color 0.3s, transform 0.3s var(--ease-spring);
 }
 
@@ -508,38 +514,587 @@ button {
 }
 
 /* ==========================================================================
-   SECTION 02 · STUDENTS' BIRTHDAYS
+   SECTION 02 · DAYS OF THE WEEK
    ========================================================================== */
-.slide-birthdays {
-  justify-content: space-between;
-  padding: 84px 56px 36px;
+.days-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(14px, 2.2vh, 26px);
+  padding: 12px 0 8px;
 }
 
-.bday-header {
-  width: 100%;
-  max-width: 1280px;
+.days-spotlight {
+  text-align: center;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--hairline);
+  gap: 6px;
+}
+
+.spotlight-tag {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.spotlight-tag[hidden] {
+  display: none;
+}
+
+.days-active-word {
+  font-size: clamp(2.8rem, 5.4vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--day-accent, var(--ink));
+  transition: color 0.35s var(--ease-kinetic);
+}
+
+.days-spotlight.is-popping .days-active-word {
+  animation: textPop 0.48s var(--ease-spring) both;
+}
+
+.days-active-cue {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.1vw, 1.85rem);
   color: var(--ink-muted);
 }
 
-.bday-meta,
-.bday-tools {
+.days-visual-wrap {
+  width: 100%;
+  max-width: 1180px;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+[data-theme="dark"] .days-visual-wrap {
+  background: #f6f5f0;
+  padding: 6px 12px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+.days-strip-img {
+  width: 100%;
+  max-height: min(36vh, 330px);
+  object-fit: cover;
+  object-position: center 54%;
+  display: block;
+}
+
+[data-theme="light"] .days-strip-img {
+  mix-blend-mode: multiply;
+}
+
+.days-grid {
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+.day-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  transition: transform 0.35s var(--ease-spring), border-color 0.25s, background-color 0.25s, box-shadow 0.3s;
+}
+
+.day-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--day-accent, var(--ink));
+}
+
+.day-card.is-active {
+  background: var(--day-accent, var(--ink));
+  border-color: transparent;
+  color: #ffffff;
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--day-accent, var(--ink)) 28%, transparent);
+}
+
+.day-card-short {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  opacity: 0.65;
+}
+
+.day-card-name {
+  font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.day-card-today {
+  position: absolute;
+  top: -8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ==========================================================================
+   SECTION 03 · MONTHS, SEASONS, HOLIDAYS & VACATIONS
+   ========================================================================== */
+.season-tabs {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
 }
 
-.meta-sep {
-  opacity: 0.4;
+.season-tab {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  transition: all 0.25s var(--ease-kinetic);
 }
 
+.season-tab:hover {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+}
+
+.season-tab.is-active {
+  background: var(--season-accent, var(--ink));
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.months-layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.78fr) minmax(420px, 1.22fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+  padding: 14px 0 6px;
+}
+
+.months-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  justify-content: center;
+}
+
+.season-art-card {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #f6f5f0;
+  border: 1px solid var(--hairline);
+  aspect-ratio: 1 / 0.88;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.season-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.35s var(--ease-kinetic), transform 0.55s var(--ease-spring);
+}
+
+.season-art-img.is-switching {
+  animation: artPop 0.5s var(--ease-spring) both;
+}
+
+@keyframes artPop {
+  0% { opacity: 0.35; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.month-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+}
+
+.month-detail-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--season-accent, var(--accent)) 14%, transparent);
+  color: var(--season-accent, var(--accent));
+  text-transform: uppercase;
+}
+
+.vacation-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.vacation-pill[hidden] {
+  display: none;
+}
+
+.month-detail-name {
+  font-size: clamp(2rem, 3.3vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.month-detail.is-popping .month-detail-name {
+  animation: textSlideUp 0.42s var(--ease-kinetic) both;
+}
+
+.month-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.highlight-chip {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+}
+
+.month-birthdays {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  padding-top: 6px;
+  border-top: 1px dashed var(--hairline);
+}
+
+.month-birthdays[hidden] {
+  display: none;
+}
+
+/* 3x4 Months Grid */
+.months-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
+}
+
+.month-card {
+  position: relative;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  transition: transform 0.3s var(--ease-spring), border-color 0.25s, box-shadow 0.3s, background-color 0.25s;
+}
+
+.month-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--m-accent, var(--ink));
+}
+
+.month-card.is-active {
+  background: var(--m-accent, var(--ink));
+  border-color: transparent;
+  color: #ffffff;
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--m-accent, var(--ink)) 28%, transparent);
+}
+
+.month-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  opacity: 0.65;
+}
+
+.month-card-name {
+  font-size: clamp(1.1rem, 1.65vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.month-card-sub {
+  font-size: 11.5px;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.mini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--m-accent, var(--accent));
+}
+
+.month-card.is-active .mini-dot {
+  background: #ffffff;
+}
+
+.mini-bday-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   SECTION 04 · ORDINAL NUMBERS (1ST — 31ST)
+   ========================================================================== */
+.tricky-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tricky-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+}
+
+.ordinals-layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.58fr) minmax(460px, 1.42fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: center;
+  padding: 12px 0 6px;
+}
+
+.ordinals-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+}
+
+.ordinal-spotlight {
+  width: 100%;
+  text-align: center;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ordinal-today-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.ordinal-today-tag[hidden] {
+  display: none;
+}
+
+.ordinal-big-num {
+  font-size: clamp(3rem, 5.2vw, 4.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.ordinal-big-num sup {
+  font-size: 0.46em;
+  font-weight: 700;
+  vertical-align: super;
+  margin-left: 2px;
+}
+
+.ordinal-big-word {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.7rem, 2.7vw, 2.4rem);
+  color: var(--ink);
+}
+
+.ordinal-spotlight.is-popping .ordinal-big-num {
+  animation: textPop 0.45s var(--ease-spring) both;
+}
+
+.ordinals-art-wrap {
+  width: 100%;
+  max-width: 300px;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+[data-theme="dark"] .ordinals-art-wrap {
+  background: #f6f5f0;
+  padding: 6px;
+}
+
+.ordinals-art-img {
+  width: 100%;
+  max-height: min(39vh, 360px);
+  object-fit: cover;
+  object-position: center 75%;
+  display: block;
+}
+
+[data-theme="light"] .ordinals-art-img {
+  mix-blend-mode: multiply;
+}
+
+/* 31-cell Ordinal Grid (4 columns x 8 rows) */
+.ordinals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.ord-cell {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  text-align: left;
+  transition: transform 0.25s var(--ease-spring), border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.ord-cell:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+}
+
+.ord-cell.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  transform: scale(1.03);
+}
+
+.ord-cell.is-today:not(.is-active) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ord-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 34px;
+}
+
+.ord-cell.is-tricky:not(.is-active) .ord-num {
+  color: var(--accent);
+}
+
+.ord-word {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ord-tricky-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.ord-cell.is-active .ord-tricky-dot {
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   SECTION 05 · STUDENTS' BIRTHDAYS
+   ========================================================================== */
 .text-toggle {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -562,7 +1117,6 @@ button {
   color: var(--ink);
 }
 
-/* Main Stage */
 .bday-stage {
   flex: 1;
   width: 100%;
@@ -571,7 +1125,7 @@ button {
   grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.15fr);
   align-items: center;
   gap: clamp(32px, 5vw, 84px);
-  padding: 20px 0;
+  padding: 16px 0;
   cursor: pointer;
   user-select: none;
 }
@@ -580,7 +1134,6 @@ button {
   grid-template-columns: minmax(360px, 1.25fr) minmax(280px, 0.85fr);
 }
 
-/* Chibi Character Column */
 .chibi-column {
   display: flex;
   align-items: center;
@@ -629,9 +1182,7 @@ button {
   box-shadow: 0 24px 48px var(--shadow-ground);
 }
 
-.bday-stage.is-sheet-mode .chibi-shadow {
-  opacity: 0;
-}
+.bday-stage.is-sheet-mode .chibi-shadow { opacity: 0; }
 
 .chibi-shadow {
   position: absolute;
@@ -656,7 +1207,6 @@ button {
   50% { transform: scaleX(0.86); opacity: 0.42; }
 }
 
-/* Entrance Kinetic Transitions */
 .chibi-img.is-entering {
   animation: chibiEnter 0.65s var(--ease-spring) both, chibiFloat 4.2s ease-in-out 0.65s infinite;
 }
@@ -666,14 +1216,8 @@ button {
 }
 
 @keyframes chibiEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(28px) scale(0.88);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  0% { opacity: 0; transform: translateY(28px) scale(0.88); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .chibi-img.is-boing {
@@ -687,7 +1231,6 @@ button {
   100% { transform: scale(1, 1) translateY(0); }
 }
 
-/* Typography Column */
 .bday-info {
   display: flex;
   flex-direction: column;
@@ -709,9 +1252,7 @@ button {
   letter-spacing: 0.14em;
 }
 
-.bday-badge[hidden] {
-  display: none;
-}
+.bday-badge[hidden] { display: none; }
 
 .badge-pulse {
   width: 7px;
@@ -768,22 +1309,10 @@ button {
   font-weight: 800;
 }
 
-/* Staggered Text Kinetic Reveal */
-.bday-info.is-entering .student-name {
-  animation: textSlideUp 0.55s var(--ease-kinetic) both;
-}
-
-.bday-info.is-entering .bday-rule {
-  animation: ruleGrow 0.6s var(--ease-kinetic) 0.08s both;
-}
-
-.bday-info.is-entering .bday-month {
-  animation: textSlideUp 0.55s var(--ease-kinetic) 0.12s both;
-}
-
-.bday-info.is-entering .bday-day {
-  animation: textPop 0.6s var(--ease-spring) 0.2s both;
-}
+.bday-info.is-entering .student-name { animation: textSlideUp 0.55s var(--ease-kinetic) both; }
+.bday-info.is-entering .bday-rule { animation: ruleGrow 0.6s var(--ease-kinetic) 0.08s both; }
+.bday-info.is-entering .bday-month { animation: textSlideUp 0.55s var(--ease-kinetic) 0.12s both; }
+.bday-info.is-entering .bday-day { animation: textPop 0.6s var(--ease-spring) 0.2s both; }
 
 @keyframes textSlideUp {
   0% { opacity: 0; transform: translateY(22px); }
@@ -791,7 +1320,7 @@ button {
 }
 
 @keyframes textPop {
-  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+  0% { opacity: 0; transform: translateY(16px) scale(0.92); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -800,21 +1329,20 @@ button {
   100% { transform: scaleX(1); opacity: 1; }
 }
 
-/* Bottom Navigation Dock */
 .bday-footer {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1320px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--hairline);
 }
 
 .nav-circle {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 1px solid var(--hairline);
   display: grid;
@@ -831,14 +1359,7 @@ button {
   transform: scale(1.08);
 }
 
-.nav-circle:active {
-  transform: scale(0.96);
-}
-
-.nav-circle svg {
-  width: 20px;
-  height: 20px;
-}
+.nav-circle svg { width: 20px; height: 20px; }
 
 .bday-dots {
   display: flex;
@@ -860,50 +1381,36 @@ button {
   transition: all 0.3s var(--ease-spring);
 }
 
-.student-dot:hover {
-  color: var(--ink);
-  border-color: var(--hairline);
-}
-
-.student-dot.is-active {
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 700;
-  padding: 0 14px;
-}
+.student-dot:hover { color: var(--ink); border-color: var(--hairline); }
+.student-dot.is-active { background: var(--ink); color: var(--bg); font-weight: 700; padding: 0 14px; }
 
 /* --------------------------------------------------------------------------
-   Responsive Adjustments
+   Responsive
    -------------------------------------------------------------------------- */
-@media (max-width: 900px) {
-  .topbar {
-    padding: 16px 20px;
+@media (max-width: 1040px) {
+  .brand-label { display: none; }
+  .months-layout,
+  .ordinals-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
   }
-
-  .brand-label {
-    display: none;
+  .ordinals-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
-
-  .slide {
-    padding: 80px 24px 36px;
+  .days-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
+}
 
+@media (max-width: 760px) {
+  .topbar { padding: 12px 16px; }
+  .pill span:not(.pill-num) { display: none; }
+  .slide { padding: 72px 18px 24px; }
   .bday-stage,
   .bday-stage.is-sheet-mode {
     grid-template-columns: 1fr;
-    gap: 20px;
     text-align: center;
   }
-
-  .bday-info {
-    align-items: center;
-  }
-
-  .chibi-img {
-    max-height: 34vh;
-  }
-
-  .side-rail {
-    display: none;
-  }
+  .bday-info { align-items: center; }
+  .side-rail { display: none; }
 }

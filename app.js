@@ -18,7 +18,6 @@
     return `${y}-${m}-${d}`;
   }
 
-  // Hash string to 32-bit unsigned int (FNV-1a)
   function hashString(str) {
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
@@ -28,7 +27,6 @@
     return h >>> 0;
   }
 
-  // Mulberry32 deterministic PRNG
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -50,6 +48,8 @@
     return arr;
   }
 
+  const activeStudents = (window.CLASS_STUDENTS || []).filter((s) => !s.hidden);
+
   /* ========================================================================
      2. Section 01 — Kinetic Today's Date & Day
      ======================================================================== */
@@ -66,7 +66,6 @@
     { text: String(now.getFullYear()), comma: '', tag: 'YEAR' },
   ];
 
-  // Build kinetic tokens
   const tokenEls = dateTokens.map((tok, i) => {
     const span = document.createElement('span');
     span.className = 'date-token';
@@ -79,7 +78,6 @@
     return span;
   });
 
-  // Step state: 0 = Day, 1 = Month, 2 = Date, 3 = Year, 4 = All together!
   let dateStep = 0;
 
   function renderDateStep(step) {
@@ -90,7 +88,6 @@
     tokenEls.forEach((el, idx) => {
       el.classList.remove('is-active', 'is-passed', 'is-all');
       if (isAll) {
-        // Force animation reflow for crisp wave replay
         void el.offsetWidth;
         el.classList.add('is-all');
       } else if (idx === dateStep) {
@@ -105,11 +102,9 @@
       dot.classList.toggle('is-passed', idx < dateStep);
     });
 
-    if (isAll) {
-      dateHint.innerHTML = `Read the full date together! · Click or <kbd>Space</kbd> to restart`;
-    } else {
-      dateHint.innerHTML = `Click anywhere or press <kbd>Space</kbd> for next word`;
-    }
+    dateHint.innerHTML = isAll
+      ? `Read the full date together! · Click or <kbd>Space</kbd> to restart`
+      : `Click anywhere or press <kbd>Space</kbd> for next word`;
   }
 
   dateStage.addEventListener('click', (e) => {
@@ -127,16 +122,224 @@
   renderDateStep(0);
 
   /* ========================================================================
-     3. Section 02 — Students' Birthdays (Daily Seeded Random Order)
+     3. Section 02 — Days of the Week
+     ======================================================================== */
+  const daysData = window.CLASS_DAYS || [];
+  const daysGridEl = document.getElementById('days-grid');
+  const daysSpotlight = document.getElementById('days-spotlight');
+  const dayActiveWord = document.getElementById('day-active-word');
+  const dayActiveCue = document.getElementById('day-active-cue');
+  const dayTodayTag = document.getElementById('day-today-tag');
+
+  let activeDayIdx = now.getDay();
+
+  const dayCardEls = daysData.map((d) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-card';
+    btn.type = 'button';
+    btn.style.setProperty('--day-accent', d.accent);
+    const isToday = d.index === now.getDay();
+    btn.innerHTML =
+      (isToday ? `<span class="day-card-today">TODAY</span>` : '') +
+      `<span class="day-card-short">${d.short}</span>` +
+      `<span class="day-card-name">${d.name}</span>`;
+    btn.addEventListener('click', () => renderDay(d.index));
+    daysGridEl.appendChild(btn);
+    return btn;
+  });
+
+  function renderDay(idx) {
+    if (!daysData.length) return;
+    activeDayIdx = ((idx % daysData.length) + daysData.length) % daysData.length;
+    const d = daysData[activeDayIdx];
+
+    daysSpotlight.style.setProperty('--day-accent', d.accent);
+    daysSpotlight.classList.remove('is-popping');
+    void daysSpotlight.offsetWidth;
+    daysSpotlight.classList.add('is-popping');
+
+    dayActiveWord.textContent = d.name;
+    dayActiveCue.textContent = d.cue;
+    dayTodayTag.hidden = d.index !== now.getDay();
+
+    dayCardEls.forEach((el, i) => el.classList.toggle('is-active', i === activeDayIdx));
+  }
+
+  renderDay(activeDayIdx);
+
+  /* ========================================================================
+     4. Section 03 — Months, Seasons, Holidays & Vacations
+     ======================================================================== */
+  const seasonsMap = window.CLASS_SEASONS || {};
+  const monthsData = window.CLASS_MONTHS || [];
+  const seasonTabsEl = document.getElementById('season-tabs');
+  const monthsGridEl = document.getElementById('months-grid');
+  const seasonArtImg = document.getElementById('season-art-img');
+  const monthDetailEl = document.getElementById('month-detail');
+  const monthSeasonPill = document.getElementById('month-season-pill');
+  const monthVacationPill = document.getElementById('month-vacation-pill');
+  const monthDetailName = document.getElementById('month-detail-name');
+  const monthHighlightsEl = document.getElementById('month-highlights');
+  const monthBirthdaysEl = document.getElementById('month-birthdays');
+
+  let activeMonthIdx = now.getMonth(); // 0..11
+  let currentSeasonId = '';
+
+  // Preload 4 seasonal chibi illustrations
+  Object.values(seasonsMap).forEach((s) => {
+    const img = new Image();
+    img.src = s.image;
+  });
+
+  // Season filter pills
+  const seasonOrder = ['spring', 'summer', 'fall', 'winter'];
+  const seasonTabEls = {};
+  seasonOrder.forEach((sid) => {
+    const s = seasonsMap[sid];
+    if (!s) return;
+    const btn = document.createElement('button');
+    btn.className = 'season-tab';
+    btn.type = 'button';
+    btn.textContent = s.label;
+    btn.style.setProperty('--season-accent', s.accent);
+    btn.addEventListener('click', () => {
+      // Jump to the first month of this season
+      const firstMonthNum = s.months[0];
+      renderMonth(firstMonthNum - 1);
+    });
+    seasonTabsEl.appendChild(btn);
+    seasonTabEls[sid] = btn;
+  });
+
+  // Helper: find active students whose birthday is in monthNum (1..12)
+  function getBirthdaysInMonth(monthNum) {
+    return activeStudents
+      .filter((st) => st.month === monthNum)
+      .sort((a, b) => a.day - b.day);
+  }
+
+  // Build 12 month cards
+  const monthCardEls = monthsData.map((m, idx) => {
+    const s = seasonsMap[m.season] || {};
+    const bdays = getBirthdaysInMonth(m.num);
+    const btn = document.createElement('button');
+    btn.className = 'month-card';
+    btn.type = 'button';
+    btn.style.setProperty('--m-accent', s.accent || 'var(--accent)');
+    btn.innerHTML =
+      `<div class="month-card-top"><span>${String(m.num).padStart(2, '0')}</span><span>${(s.label || '').toUpperCase()}</span></div>` +
+      `<div class="month-card-name">${m.name}</div>` +
+      `<div class="month-card-sub">${m.highlights[0] || ''}</div>` +
+      `<div class="month-card-badges">` +
+      (m.vacation ? `<span class="mini-dot" title="${m.vacation}"></span>` : '') +
+      (bdays.length ? `<span class="mini-bday-tag">🎂 ${bdays.map((b) => b.name).join(', ')}</span>` : '') +
+      `</div>`;
+    btn.addEventListener('click', () => renderMonth(idx));
+    monthsGridEl.appendChild(btn);
+    return btn;
+  });
+
+  function renderMonth(idx) {
+    if (!monthsData.length) return;
+    activeMonthIdx = ((idx % monthsData.length) + monthsData.length) % monthsData.length;
+    const m = monthsData[activeMonthIdx];
+    const s = seasonsMap[m.season] || {};
+
+    monthDetailEl.style.setProperty('--season-accent', s.accent || 'var(--accent)');
+    monthDetailEl.classList.remove('is-popping');
+    void monthDetailEl.offsetWidth;
+    monthDetailEl.classList.add('is-popping');
+
+    monthSeasonPill.textContent = (s.label || m.season).toUpperCase();
+    monthVacationPill.textContent = m.vacation || '';
+    monthVacationPill.hidden = !m.vacation;
+    monthDetailName.textContent = m.name;
+
+    monthHighlightsEl.innerHTML = m.highlights
+      .map((h) => `<span class="highlight-chip">${h}</span>`)
+      .join('');
+
+    const bdays = getBirthdaysInMonth(m.num);
+    if (bdays.length) {
+      monthBirthdaysEl.hidden = false;
+      monthBirthdaysEl.textContent =
+        'CLASS BIRTHDAYS · ' +
+        bdays.map((b) => `${b.name} (${b.birthdayText.split(' ')[1]})`).join(' · ');
+    } else {
+      monthBirthdaysEl.hidden = true;
+    }
+
+    // Crossfade seasonal chibi illustration when season changes
+    if (currentSeasonId !== m.season && s.image) {
+      currentSeasonId = m.season;
+      seasonArtImg.classList.remove('is-switching');
+      void seasonArtImg.offsetWidth;
+      seasonArtImg.src = s.image;
+      seasonArtImg.alt = `${s.label} class chibi illustration`;
+      seasonArtImg.classList.add('is-switching');
+    }
+
+    Object.entries(seasonTabEls).forEach(([sid, el]) => {
+      el.classList.toggle('is-active', sid === m.season);
+    });
+
+    monthCardEls.forEach((el, i) => el.classList.toggle('is-active', i === activeMonthIdx));
+  }
+
+  renderMonth(activeMonthIdx);
+
+  /* ========================================================================
+     5. Section 04 — Ordinal Numbers (1st — 31st)
+     ======================================================================== */
+  const ordinalsData = window.CLASS_ORDINALS || [];
+  const ordinalsGridEl = document.getElementById('ordinals-grid');
+  const ordinalSpotlight = document.getElementById('ordinal-spotlight');
+  const ordinalTodayTag = document.getElementById('ordinal-today-tag');
+  const ordinalBigNum = document.getElementById('ordinal-big-num');
+  const ordinalBigWord = document.getElementById('ordinal-big-word');
+
+  let activeOrdinalIdx = Math.min(Math.max(now.getDate() - 1, 0), 30);
+
+  const ordCellEls = ordinalsData.map((o, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'ord-cell' + (o.tricky ? ' is-tricky' : '') + (o.num === now.getDate() ? ' is-today' : '');
+    btn.type = 'button';
+    btn.innerHTML =
+      `<span class="ord-num">${o.short}</span>` +
+      `<span class="ord-word">${o.word}</span>` +
+      (o.tricky ? `<span class="ord-tricky-dot" aria-hidden="true"></span>` : '');
+    btn.addEventListener('click', () => renderOrdinal(idx));
+    ordinalsGridEl.appendChild(btn);
+    return btn;
+  });
+
+  function renderOrdinal(idx) {
+    if (!ordinalsData.length) return;
+    activeOrdinalIdx = ((idx % ordinalsData.length) + ordinalsData.length) % ordinalsData.length;
+    const o = ordinalsData[activeOrdinalIdx];
+
+    ordinalSpotlight.classList.remove('is-popping');
+    void ordinalSpotlight.offsetWidth;
+    ordinalSpotlight.classList.add('is-popping');
+
+    ordinalTodayTag.hidden = o.num !== now.getDate();
+    ordinalBigNum.innerHTML = `${o.num}<sup>${o.suffix}</sup>`;
+    ordinalBigWord.textContent = o.word;
+
+    ordCellEls.forEach((el, i) => el.classList.toggle('is-active', i === activeOrdinalIdx));
+  }
+
+  renderOrdinal(activeOrdinalIdx);
+
+  /* ========================================================================
+     6. Section 05 — Students' Birthdays (Daily Seeded Random Order)
      ======================================================================== */
   const todayKey = getTodayKey(now);
-  const activeStudents = (window.CLASS_STUDENTS || []).filter((s) => !s.hidden);
   const dailyStudents = shuffleDaily(activeStudents, todayKey);
 
   const bdayStage = document.getElementById('bday-stage');
   const bdayInfo = document.getElementById('bday-info');
   const chibiImg = document.getElementById('chibi-img');
-  const chibiAura = document.getElementById('chibi-aura');
   const studentNameEl = document.getElementById('student-name');
   const bdayMonthEl = document.getElementById('bday-month');
   const bdayDayEl = document.getElementById('bday-day');
@@ -154,13 +357,11 @@
   let studentIndex = 0;
   let isSheetMode = false;
 
-  // Preload chibi images for instant classroom switching
   dailyStudents.forEach((s) => {
     const img = new Image();
     img.src = s.chibi;
   });
 
-  // Build bottom student number pills
   const studentDotEls = dailyStudents.map((s, idx) => {
     const btn = document.createElement('button');
     btn.className = 'student-dot';
@@ -180,25 +381,19 @@
     studentIndex = ((idx % dailyStudents.length) + dailyStudents.length) % dailyStudents.length;
     const student = dailyStudents[studentIndex];
 
-    // Accent color
     bdayStage.style.setProperty('--student-accent', student.accent || 'var(--accent)');
-
-    // Counter
     bdayCounterEl.textContent =
       `${String(studentIndex + 1).padStart(2, '0')} / ${String(dailyStudents.length).padStart(2, '0')}`;
 
-    // Name & Birthday (always visible immediately!)
     studentNameEl.textContent = student.name;
     const parts = student.birthdayText.split(' ');
     bdayMonthEl.textContent = parts[0] || '';
     bdayDayEl.textContent = parts.slice(1).join(' ') || '';
 
-    // Check if today is the student's actual birthday
     const isTodayBirthday =
       student.month === now.getMonth() + 1 && student.day === now.getDate();
     bdayTodayBadge.hidden = !isTodayBirthday;
 
-    // Image + kinetic entrance
     chibiImg.classList.remove('is-entering', 'is-boing');
     bdayInfo.classList.remove('is-entering');
     void chibiImg.offsetWidth;
@@ -207,13 +402,9 @@
     chibiImg.classList.add('is-entering');
     bdayInfo.classList.add('is-entering');
 
-    // Update active dot
-    studentDotEls.forEach((el, i) => {
-      el.classList.toggle('is-active', i === studentIndex);
-    });
+    studentDotEls.forEach((el, i) => el.classList.toggle('is-active', i === studentIndex));
   }
 
-  // Click character for playful kinetic bounce, click rest of stage for next student
   chibiImg.addEventListener('click', (e) => {
     e.stopPropagation();
     chibiImg.classList.remove('is-entering', 'is-boing');
@@ -221,19 +412,9 @@
     chibiImg.classList.add('is-boing');
   });
 
-  bdayStage.addEventListener('click', () => {
-    renderStudent(studentIndex + 1);
-  });
-
-  btnPrev.addEventListener('click', (e) => {
-    e.stopPropagation();
-    renderStudent(studentIndex - 1);
-  });
-
-  btnNext.addEventListener('click', (e) => {
-    e.stopPropagation();
-    renderStudent(studentIndex + 1);
-  });
+  bdayStage.addEventListener('click', () => renderStudent(studentIndex + 1));
+  btnPrev.addEventListener('click', (e) => { e.stopPropagation(); renderStudent(studentIndex - 1); });
+  btnNext.addEventListener('click', (e) => { e.stopPropagation(); renderStudent(studentIndex + 1); });
 
   viewModeToggle.addEventListener('click', () => {
     isSheetMode = !isSheetMode;
@@ -246,27 +427,24 @@
   renderStudent(0);
 
   /* ========================================================================
-     4. Scroll Navigation, Keyboard Controls, Theme & Fullscreen
+     7. Scroll Navigation, Keyboard Controls, Theme & Fullscreen
      ======================================================================== */
   const deck = document.getElementById('deck');
   const slides = Array.from(document.querySelectorAll('.slide'));
   const pills = Array.from(document.querySelectorAll('.section-pills .pill'));
   const railFill = document.getElementById('rail-fill');
-  const scrollCue = document.getElementById('scroll-to-birthdays');
   let activeSection = 0;
 
   function goToSection(index) {
     const target = slides[index];
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
   }
 
-  pills.forEach((pill, idx) => {
-    pill.addEventListener('click', () => goToSection(idx));
-  });
+  pills.forEach((pill, idx) => pill.addEventListener('click', () => goToSection(idx)));
 
-  scrollCue.addEventListener('click', () => goToSection(1));
+  document.querySelectorAll('[data-scroll-to]').forEach((btn) => {
+    btn.addEventListener('click', () => goToSection(Number(btn.dataset.scrollTo)));
+  });
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -283,24 +461,21 @@
 
   slides.forEach((s) => observer.observe(s));
 
-  // Keyboard Presentation Shortcuts
+  // Keyboard Presentation Shortcuts (context-aware per active slide!)
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
-    if (e.code === 'Space' || e.code === 'ArrowRight') {
+    const nextKeys = e.code === 'Space' || e.code === 'ArrowRight';
+    const prevKey = e.code === 'ArrowLeft';
+
+    if (nextKeys || prevKey) {
       e.preventDefault();
-      if (activeSection === 0) {
-        renderDateStep(dateStep + 1);
-      } else {
-        renderStudent(studentIndex + 1);
-      }
-    } else if (e.code === 'ArrowLeft') {
-      e.preventDefault();
-      if (activeSection === 0) {
-        renderDateStep(dateStep - 1);
-      } else {
-        renderStudent(studentIndex - 1);
-      }
+      const delta = nextKeys ? 1 : -1;
+      if (activeSection === 0) renderDateStep(dateStep + delta);
+      else if (activeSection === 1) renderDay(activeDayIdx + delta);
+      else if (activeSection === 2) renderMonth(activeMonthIdx + delta);
+      else if (activeSection === 3) renderOrdinal(activeOrdinalIdx + delta);
+      else if (activeSection === 4) renderStudent(studentIndex + delta);
     } else if (e.code === 'ArrowDown') {
       e.preventDefault();
       if (activeSection < slides.length - 1) goToSection(activeSection + 1);
@@ -312,7 +487,7 @@
     }
   });
 
-  // Theme Toggle (Light / Dark)
+  // Theme Toggle
   const themeToggle = document.getElementById('theme-toggle');
   const savedTheme = localStorage.getItem('ssc-theme');
   if (savedTheme === 'dark' || savedTheme === 'light') {
