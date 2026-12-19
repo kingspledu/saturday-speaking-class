@@ -532,7 +532,147 @@
   renderWeather(0);
 
   /* ========================================================================
-     8. Scroll Navigation, Keyboard Controls, Theme & Fullscreen
+     8. Section 07 — Colors Chart (Random Order: Slide -> Word -> Word+Color)
+     ======================================================================== */
+  const rawColors = window.CLASS_COLORS || [];
+  const colorsSlideStage = document.getElementById('colors-slide-stage');
+  const colorsChartGrid = document.getElementById('colors-chart-grid');
+  const colorsFooter = document.getElementById('colors-footer');
+  const colorSvgWrap = document.getElementById('color-svg-wrap');
+  const colorObjectWord = document.getElementById('color-object-word');
+  const colorNameText = document.getElementById('color-name-text');
+  const colorsCounter = document.getElementById('colors-counter');
+  const colorsDotsEl = document.getElementById('colors-dots');
+  const colorsPrev = document.getElementById('colors-prev');
+  const colorsNext = document.getElementById('colors-next');
+  const colorsShuffleBtn = document.getElementById('colors-shuffle-btn');
+  const colorsViewToggle = document.getElementById('colors-view-toggle');
+  const colorStepChips = Array.from(document.querySelectorAll('#color-step-bar .step-chip'));
+
+  function shuffleRandom(items) {
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  let randomColors = shuffleRandom(rawColors);
+  let colorIdx = 0;
+  let colorStage = 0; // 0 = Slide (object), 1 = Word, 2 = Word + Color
+  let isColorsChartMode = false;
+  let colorDotEls = [];
+
+  function rebuildColorsUI() {
+    // Rebuild bottom number dots
+    colorsDotsEl.innerHTML = '';
+    colorDotEls = randomColors.map((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'student-dot';
+      btn.type = 'button';
+      btn.textContent = String(idx + 1).padStart(2, '0');
+      btn.title = item.word;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderColorItem(idx, 0);
+      });
+      colorsDotsEl.appendChild(btn);
+      return btn;
+    });
+
+    // Rebuild 5x2 Chart cards (each card independently steps 0 -> 1 -> 2 on click!)
+    colorsChartGrid.innerHTML = '';
+    randomColors.forEach((item) => {
+      const card = document.createElement('button');
+      card.className = 'chart-obj-card';
+      card.type = 'button';
+      card.dataset.stage = '0';
+      card.style.setProperty('--item-color', item.hex);
+      card.style.setProperty('--item-ink', item.inkOnColor);
+      card.innerHTML =
+        `<div class="chart-obj-svg">${item.svg}</div>` +
+        `<div class="chart-obj-word">${item.word}</div>` +
+        `<span class="chart-obj-color">${item.colorName}</span>`;
+      card.addEventListener('click', () => {
+        const nextStage = (Number(card.dataset.stage) + 1) % 3;
+        card.dataset.stage = String(nextStage);
+      });
+      colorsChartGrid.appendChild(card);
+    });
+  }
+
+  function renderColorItem(idx, stage = 0) {
+    if (!randomColors.length) return;
+    const itemChanged = idx !== colorIdx || !colorSvgWrap.innerHTML;
+    colorIdx = ((idx % randomColors.length) + randomColors.length) % randomColors.length;
+    colorStage = stage;
+    const item = randomColors[colorIdx];
+
+    colorsCounter.textContent =
+      `${String(colorIdx + 1).padStart(2, '0')} / ${String(randomColors.length).padStart(2, '0')}`;
+
+    colorsSlideStage.dataset.stage = String(colorStage);
+    colorsSlideStage.style.setProperty('--item-color', item.hex);
+    colorsSlideStage.style.setProperty('--item-ink', item.inkOnColor);
+
+    if (itemChanged) {
+      colorSvgWrap.classList.remove('is-entering');
+      void colorSvgWrap.offsetWidth;
+      colorSvgWrap.innerHTML = item.svg;
+      colorSvgWrap.classList.add('is-entering');
+    }
+
+    colorObjectWord.textContent = item.word;
+    colorNameText.textContent = item.colorName;
+
+    colorStepChips.forEach((chip) => {
+      chip.classList.toggle('is-active', Number(chip.dataset.stage) === colorStage);
+    });
+
+    colorDotEls.forEach((el, i) => el.classList.toggle('is-active', i === colorIdx));
+  }
+
+  function advanceColorStep() {
+    if (colorStage < 2) {
+      renderColorItem(colorIdx, colorStage + 1);
+    } else {
+      renderColorItem(colorIdx + 1, 0);
+    }
+  }
+
+  function retreatColorStep() {
+    if (colorStage > 0) {
+      renderColorItem(colorIdx, colorStage - 1);
+    } else {
+      renderColorItem(colorIdx - 1, 2);
+    }
+  }
+
+  colorsSlideStage.addEventListener('click', () => advanceColorStep());
+  colorsPrev.addEventListener('click', (e) => { e.stopPropagation(); renderColorItem(colorIdx - 1, 0); });
+  colorsNext.addEventListener('click', (e) => { e.stopPropagation(); renderColorItem(colorIdx + 1, 0); });
+
+  colorsShuffleBtn.addEventListener('click', () => {
+    randomColors = shuffleRandom(rawColors);
+    rebuildColorsUI();
+    renderColorItem(0, 0);
+  });
+
+  colorsViewToggle.addEventListener('click', () => {
+    isColorsChartMode = !isColorsChartMode;
+    colorsSlideStage.hidden = isColorsChartMode;
+    colorsFooter.hidden = isColorsChartMode;
+    colorsChartGrid.hidden = !isColorsChartMode;
+    colorsViewToggle.classList.toggle('is-sheet', isColorsChartMode);
+    colorsViewToggle.textContent = isColorsChartMode ? 'Slide View' : 'Chart View';
+  });
+
+  rebuildColorsUI();
+  renderColorItem(0, 0);
+
+  /* ========================================================================
+     9. Scroll Navigation, Keyboard Controls, Theme & Fullscreen
      ======================================================================== */
   const deck = document.getElementById('deck');
   const slides = Array.from(document.querySelectorAll('.slide'));
@@ -588,6 +728,9 @@
         } else {
           renderWeather(activeWeatherIdx + delta);
         }
+      } else if (activeSection === 6 && !isColorsChartMode) {
+        if (delta > 0) advanceColorStep();
+        else retreatColorStep();
       }
     } else if (e.code === 'ArrowDown') {
       e.preventDefault();

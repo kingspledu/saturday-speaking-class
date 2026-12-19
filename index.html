@@ -48,6 +48,9 @@
       <button class="pill" data-target="section-weather" type="button">
         <span class="pill-num">06</span><span>Weather</span>
       </button>
+      <button class="pill" data-target="section-colors" type="button">
+        <span class="pill-num">07</span><span>Colors</span>
+      </button>
     </nav>
 
     <div class="chrome-actions">
@@ -335,11 +338,76 @@
         <div class="weather-strip" id="weather-strip" role="tablist" aria-label="Weather types"></div>
       </div>
     </section>
+
+    <!-- ============================================================
+         SECTION 07 · COLORS CHART (SLIDE -> WORD -> WORD + COLOR)
+         ============================================================ -->
+    <section class="slide slide-colors" id="section-colors" data-section="6">
+      <div class="section-header">
+        <div class="section-meta">
+          <span class="meta-tag">07 · COLORS</span>
+          <span class="meta-sep">/</span>
+          <span>RANDOM ORDER · 3-STEP REVEAL</span>
+        </div>
+        <div class="section-tools">
+          <button class="text-toggle" id="colors-shuffle-btn" type="button" title="Shuffle order">Shuffle</button>
+          <button class="text-toggle" id="colors-view-toggle" type="button" title="Toggle Slide / Chart view">Chart View</button>
+          <span class="bday-counter" id="colors-counter">01 / 10</span>
+        </div>
+      </div>
+
+      <!-- Mode A: 3-Step Kinetic Slide (Object -> Word -> Word + Color) -->
+      <div class="colors-slide-stage" id="colors-slide-stage" role="button" tabindex="0" aria-label="Click or press Space for next step">
+        <div class="color-visual-card" id="color-visual-card">
+          <div class="color-aura" id="color-aura"></div>
+          <div class="color-svg-wrap" id="color-svg-wrap"></div>
+        </div>
+
+        <div class="color-reveal-area" id="color-reveal-area">
+          <div class="color-word-slot" id="color-word-slot">
+            <h2 class="color-object-word" id="color-object-word">apple</h2>
+          </div>
+
+          <div class="color-swatch-slot" id="color-swatch-slot">
+            <span class="color-swatch-pill" id="color-swatch-pill">
+              <span class="color-swatch-dot" id="color-swatch-dot"></span>
+              <span class="color-name-text" id="color-name-text">red</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="color-step-bar" id="color-step-bar" aria-label="Reveal stage">
+          <span class="step-chip" data-stage="0">1 · Slide</span>
+          <span class="step-chip" data-stage="1">2 · Word</span>
+          <span class="step-chip" data-stage="2">3 · Word + Color</span>
+        </div>
+      </div>
+
+      <!-- Mode B: 10-Object Random Chart View -->
+      <div class="colors-chart-grid" id="colors-chart-grid" hidden></div>
+
+      <footer class="bday-footer" id="colors-footer">
+        <button class="nav-circle" id="colors-prev" type="button" aria-label="Previous object" title="Previous (←)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="bday-dots" id="colors-dots" aria-label="Color objects list"></div>
+
+        <button class="nav-circle" id="colors-next" type="button" aria-label="Next object" title="Next (→)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      </footer>
+    </section>
   </main>
 
   <script src="data/calendar.js"></script>
   <script src="data/students.js"></script>
   <script src="data/weather.js"></script>
+  <script src="data/colors.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
