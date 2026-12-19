@@ -44,11 +44,13 @@
 html,
 body {
   height: 100%;
+  height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   overflow: hidden;
   transition: background-color 0.45s var(--ease-kinetic), color 0.45s var(--ease-kinetic);
 }
@@ -59,6 +61,8 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 kbd {
@@ -247,7 +251,10 @@ kbd {
   position: relative;
   z-index: 1;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
@@ -260,6 +267,7 @@ kbd {
 .slide {
   position: relative;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -267,7 +275,7 @@ kbd {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 78px 52px 32px;
+  padding: calc(74px + env(safe-area-inset-top)) 48px calc(26px + env(safe-area-inset-bottom));
 }
 
 .section-header {
@@ -2190,10 +2198,122 @@ kbd {
   text-overflow: ellipsis;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 860px) {
   .review-wall {
     grid-template-columns: 1fr;
     overflow-y: auto;
+  }
+}
+
+/* ==========================================================================
+   TABLET & TOUCH ERGONOMICS
+   ========================================================================== */
+.date-stage,
+.bday-stage,
+.weather-hero,
+.weather-question-stage,
+.colors-slide-stage,
+.review-wall {
+  touch-action: pan-y;
+}
+
+.pill:active,
+.icon-btn:active,
+.nav-circle:active,
+.text-toggle:active,
+.rday-bar:active,
+.rmonth-cell:active,
+.rord-row:active,
+.weather-thumb:active,
+.chart-obj-card:active {
+  transform: scale(0.96);
+}
+
+@media (pointer: coarse) {
+  .pill {
+    padding: 8px 14px;
+    min-height: 40px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .nav-circle {
+    width: 54px;
+    height: 54px;
+  }
+
+  .student-dot {
+    min-width: 38px;
+    height: 38px;
+    font-size: 12px;
+  }
+
+  .text-toggle {
+    padding: 8px 15px;
+    min-height: 38px;
+  }
+
+  .panel-zoom-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .beat-dot {
+    width: 12px;
+    height: 12px;
+  }
+
+  .beat-dot.is-active {
+    width: 34px;
+  }
+}
+
+/* Tablet Landscape (e.g. iPad 1024x768) keeps all 3 Review panels side-by-side */
+@media (max-width: 1120px) and (min-width: 861px) {
+  .topbar {
+    padding: 14px 22px;
+  }
+
+  .slide {
+    padding: calc(68px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .slide-review {
+    padding: calc(66px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .review-wall {
+    gap: 10px;
+  }
+
+  .review-panel {
+    padding: 10px 12px;
+  }
+
+  .colors-chart-grid {
+    gap: 10px;
+  }
+}
+
+/* Tablet Portrait (768x1024) */
+@media (max-width: 860px) {
+  .weather-strip {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .colors-chart-grid {
+    grid-template-columns: repeat(2, 1fr);
+    overflow-y: auto;
+    align-content: start;
+  }
+
+  .bday-dots {
+    gap: 6px;
   }
 }
 

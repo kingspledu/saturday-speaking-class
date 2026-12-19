@@ -49,6 +49,47 @@
   }
 
   const activeStudents = (window.CLASS_STUDENTS || []).filter((s) => !s.hidden);
+  const isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window;
+
+  // Reusable horizontal swipe helper (preserves vertical scroll-snap cleanly)
+  let lastSwipeTime = 0;
+  function bindHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
+    if (!el) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    el.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      },
+      { passive: true }
+    );
+
+    el.addEventListener(
+      'touchend',
+      (e) => {
+        if (!tracking || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          lastSwipeTime = Date.now();
+          if (dx < 0) onSwipeLeft?.();
+          else onSwipeRight?.();
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  function wasJustSwiped() {
+    return Date.now() - lastSwipeTime < 350;
+  }
 
   /* ========================================================================
      2. Section 01 — Kinetic Today's Date & Day
@@ -122,18 +163,30 @@
     });
 
     if (isQuestion) {
-      dateHint.innerHTML = `Click anywhere or press <kbd>Space</kbd> to answer`;
+      dateHint.innerHTML = isTouchDevice
+        ? `Tap or swipe left to answer`
+        : `Click anywhere or press <kbd>Space</kbd> to answer`;
     } else if (isAll) {
-      dateHint.innerHTML = `Read the full date together! · Click or <kbd>Space</kbd> to ask again`;
+      dateHint.innerHTML = isTouchDevice
+        ? `Read the full date together! · Tap or swipe to ask again`
+        : `Read the full date together! · Click or <kbd>Space</kbd> to ask again`;
     } else {
-      dateHint.innerHTML = `Click anywhere or press <kbd>Space</kbd> for next word`;
+      dateHint.innerHTML = isTouchDevice
+        ? `Tap or swipe left for next word`
+        : `Click anywhere or press <kbd>Space</kbd> for next word`;
     }
   }
 
   dateStage.addEventListener('click', (e) => {
-    if (e.target.closest('.beat-dot')) return;
+    if (wasJustSwiped() || e.target.closest('.beat-dot')) return;
     renderDateStep(dateStep + 1);
   });
+
+  bindHorizontalSwipe(
+    dateStage,
+    () => renderDateStep(dateStep + 1),
+    () => renderDateStep(dateStep - 1)
+  );
 
   beatDots.forEach((dot) => {
     dot.addEventListener('click', (e) => {
@@ -285,6 +338,20 @@
   selectReviewMonth(activeMonthIdx);
   selectReviewOrdinal(activeOrdinalIdx);
 
+  bindHorizontalSwipe(
+    reviewWall,
+    () => {
+      if (zoomedPanel === 'months') selectReviewMonth(activeMonthIdx + 1);
+      else if (zoomedPanel === 'ordinals') selectReviewOrdinal(activeOrdinalIdx + 1);
+      else if (zoomedPanel === 'days') selectReviewDay(activeDayIdx + 1);
+    },
+    () => {
+      if (zoomedPanel === 'months') selectReviewMonth(activeMonthIdx - 1);
+      else if (zoomedPanel === 'ordinals') selectReviewOrdinal(activeOrdinalIdx - 1);
+      else if (zoomedPanel === 'days') selectReviewDay(activeDayIdx - 1);
+    }
+  );
+
   /* ========================================================================
      4. Section 03 — Students' Birthdays (Daily Seeded Random Order)
      ======================================================================== */
@@ -366,7 +433,15 @@
     chibiImg.classList.add('is-boing');
   });
 
-  bdayStage.addEventListener('click', () => renderStudent(studentIndex + 1));
+  bdayStage.addEventListener('click', () => {
+    if (wasJustSwiped()) return;
+    renderStudent(studentIndex + 1);
+  });
+  bindHorizontalSwipe(
+    bdayStage,
+    () => renderStudent(studentIndex + 1),
+    () => renderStudent(studentIndex - 1)
+  );
   btnPrev.addEventListener('click', (e) => { e.stopPropagation(); renderStudent(studentIndex - 1); });
   btnNext.addEventListener('click', (e) => { e.stopPropagation(); renderStudent(studentIndex + 1); });
 
@@ -453,11 +528,25 @@
     weatherThumbEls.forEach((el, i) => el.classList.toggle('is-active', i === activeWeatherIdx));
   }
 
-  weatherHero.addEventListener('click', () => renderWeather(activeWeatherIdx + 1));
+  weatherHero.addEventListener('click', () => {
+    if (wasJustSwiped()) return;
+    renderWeather(activeWeatherIdx + 1);
+  });
   weatherQuestionStage.addEventListener('click', () => {
+    if (wasJustSwiped()) return;
     setWeatherAskMode(false);
     renderWeather(activeWeatherIdx);
   });
+  bindHorizontalSwipe(
+    weatherHero,
+    () => renderWeather(activeWeatherIdx + 1),
+    () => renderWeather(activeWeatherIdx - 1)
+  );
+  bindHorizontalSwipe(
+    weatherQuestionStage,
+    () => { setWeatherAskMode(false); renderWeather(activeWeatherIdx); },
+    () => { setWeatherAskMode(false); renderWeather(activeWeatherIdx); }
+  );
   weatherAskToggle.addEventListener('click', () => setWeatherAskMode(!weatherAskMode));
 
   renderWeather(0);
@@ -580,7 +669,15 @@
     }
   }
 
-  colorsSlideStage.addEventListener('click', () => advanceColorStep());
+  colorsSlideStage.addEventListener('click', () => {
+    if (wasJustSwiped()) return;
+    advanceColorStep();
+  });
+  bindHorizontalSwipe(
+    colorsSlideStage,
+    () => advanceColorStep(),
+    () => retreatColorStep()
+  );
   colorsPrev.addEventListener('click', (e) => { e.stopPropagation(); renderColorItem(colorIdx - 1, 0); });
   colorsNext.addEventListener('click', (e) => { e.stopPropagation(); renderColorItem(colorIdx + 1, 0); });
 
