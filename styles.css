@@ -1655,13 +1655,20 @@ kbd {
 }
 
 /* Monochrome in Stages 0 & 1; floods with true color in Stage 2! */
-.color-svg-wrap .c-fill {
+.color-svg-wrap .c-fill,
+.color-svg-wrap .c-center,
+.chart-obj-svg .c-center {
   fill: transparent;
   transition: fill 0.55s var(--ease-kinetic);
 }
 
 .colors-slide-stage[data-stage="2"] .color-svg-wrap .c-fill {
   fill: var(--item-color, var(--accent));
+}
+
+.colors-slide-stage[data-stage="2"] .color-svg-wrap .c-center,
+.chart-obj-card[data-stage="2"] .chart-obj-svg .c-center {
+  fill: #F6D365;
 }
 
 .color-svg-wrap.is-entering {

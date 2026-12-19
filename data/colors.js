@@ -139,7 +139,7 @@ window.CLASS_COLORS = [
       <circle class="c-fill" cx="122" cy="122" r="24" stroke="currentColor" stroke-width="5"/>
       <circle class="c-fill" cx="78" cy="122" r="24" stroke="currentColor" stroke-width="5"/>
       <circle class="c-fill" cx="64" cy="80" r="24" stroke="currentColor" stroke-width="5"/>
-      <circle cx="100" cy="92" r="19" fill="#F6D365" stroke="currentColor" stroke-width="5"/>
+      <circle class="c-center" cx="100" cy="92" r="19" stroke="currentColor" stroke-width="5"/>
     </svg>`,
   },
 ];
