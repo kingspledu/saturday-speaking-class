@@ -329,15 +329,15 @@
       if (diff < -total / 2) diff += total;
 
       const absD = Math.abs(diff);
-      if (absD > 4) {
+      if (absD > 3) {
         el.style.opacity = '0';
         el.style.pointerEvents = 'none';
-        el.style.transform = `translateY(${diff > 0 ? 220 : -220}px) rotateX(${diff > 0 ? -68 : 68}deg) scale(0.72)`;
+        el.style.transform = `translateY(${diff > 0 ? 250 : -250}px) rotateX(${diff > 0 ? -68 : 68}deg) scale(0.72)`;
       } else {
-        const y = diff * 54;
-        const rotX = -diff * 17;
-        const scale = Math.max(0.76, 1 - absD * 0.065);
-        const opacity = absD === 0 ? 1 : Math.max(0.16, 0.84 - absD * 0.19);
+        const y = diff * (zoomedPanel === 'ordinals' ? 88 : 68);
+        const rotX = -diff * 19;
+        const scale = Math.max(0.76, 1 - absD * 0.08);
+        const opacity = absD === 0 ? 1 : Math.max(0.18, 0.78 - absD * 0.2);
         el.style.opacity = String(opacity);
         el.style.pointerEvents = 'auto';
         el.style.transform = `translateY(${y}px) rotateX(${rotX}deg) scale(${scale})`;
@@ -415,6 +415,7 @@
     zoomBtns.forEach((b) => {
       b.textContent = zoomedPanel === b.dataset.zoom ? '✕' : '⤢';
     });
+    selectReviewOrdinal(activeOrdinalIdx);
   }
 
   zoomBtns.forEach((btn) => {
