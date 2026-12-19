@@ -358,6 +358,21 @@ kbd {
   background: var(--accent);
 }
 
+/* Step 0: Pure minimalist screen — show ONLY "What's the date today?" */
+.slide-date.is-question-only .eyebrow-row,
+.slide-date.is-question-only .date-controls,
+.slide-date.is-question-only .scroll-cue {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.slide-date .eyebrow-row,
+.slide-date .date-controls,
+.slide-date .scroll-cue {
+  transition: opacity 0.35s var(--ease-kinetic), visibility 0.35s;
+}
+
 .kinetic-question {
   display: flex;
   flex-wrap: wrap;

@@ -128,6 +128,7 @@
     dateStep = ((step % 6) + 6) % 6;
     const isQuestion = dateStep === 0;
     const isAll = dateStep === 5;
+    dateSlide.classList.toggle('is-question-only', isQuestion);
     dateSlide.classList.toggle('is-complete', isAll);
 
     kineticQuestionEl.hidden = !isQuestion;
