@@ -1,0 +1,909 @@
+/* ==========================================================================
+   Saturday Speaking Class — Minimalist Kinetic Graphic System
+   ========================================================================== */
+
+:root {
+  --bg: #f6f5f0;
+  --bg-elevated: #ffffff;
+  --ink: #111111;
+  --ink-muted: rgba(17, 17, 17, 0.44);
+  --ink-ghost: rgba(17, 17, 17, 0.16);
+  --hairline: rgba(17, 17, 17, 0.11);
+  --accent: #e84c30;
+  --accent-soft: rgba(232, 76, 48, 0.1);
+  --shadow-ground: rgba(17, 17, 17, 0.14);
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --ease-kinetic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.46, 0.64, 1);
+}
+
+[data-theme="dark"] {
+  --bg: #0e0e10;
+  --bg-elevated: #17171b;
+  --ink: #f4f3ee;
+  --ink-muted: rgba(244, 243, 238, 0.5);
+  --ink-ghost: rgba(244, 243, 238, 0.16);
+  --hairline: rgba(244, 243, 238, 0.12);
+  --accent: #ff5e42;
+  --accent-soft: rgba(255, 94, 66, 0.16);
+  --shadow-ground: rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  transition: background-color 0.45s var(--ease-kinetic), color 0.45s var(--ease-kinetic);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Ambient Kinetic Backdrop
+   -------------------------------------------------------------------------- */
+.kinetic-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.kinetic-ring {
+  width: min(86vmin, 780px);
+  height: min(86vmin, 780px);
+  color: var(--hairline);
+  animation: slowSpin 90s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.03);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Top Chrome Bar
+   -------------------------------------------------------------------------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 36px;
+  pointer-events: none;
+}
+
+.topbar > * {
+  pointer-events: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  animation: breatheDot 3.2s ease-in-out infinite;
+}
+
+@keyframes breatheDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+.section-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  transition: background-color 0.3s var(--ease-kinetic), color 0.3s var(--ease-kinetic);
+}
+
+.pill-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.pill.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s var(--ease-spring), color 0.25s, border-color 0.25s;
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+  transform: scale(1.06);
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+[data-theme="light"] .icon-sun { display: none; }
+[data-theme="dark"] .icon-moon { display: none; }
+
+/* Right-Edge Scroll Rail */
+.side-rail {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+}
+
+.rail-track {
+  width: 2px;
+  height: 84px;
+  background: var(--hairline);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.rail-fill {
+  width: 100%;
+  height: 50%;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.55s var(--ease-kinetic);
+}
+
+/* --------------------------------------------------------------------------
+   Vertical Scroll-Snap Deck
+   -------------------------------------------------------------------------- */
+.deck {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.deck::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 88px 64px 56px;
+}
+
+/* ==========================================================================
+   SECTION 01 · KINETIC DATE & DAY
+   ========================================================================== */
+.slide-date {
+  justify-content: space-between;
+}
+
+.date-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 4vh, 48px);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  text-align: center;
+}
+
+.eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.eyebrow-line {
+  width: 36px;
+  height: 1px;
+  background: var(--hairline);
+  transition: width 0.5s var(--ease-kinetic), background-color 0.5s;
+}
+
+.eyebrow-text {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.1vw, 14px);
+  letter-spacing: 0.28em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  transition: color 0.35s var(--ease-kinetic), letter-spacing 0.5s var(--ease-kinetic);
+}
+
+.slide-date.is-complete .eyebrow-text {
+  color: var(--accent);
+  letter-spacing: 0.36em;
+}
+
+.slide-date.is-complete .eyebrow-line {
+  width: 56px;
+  background: var(--accent);
+}
+
+/* Massive Kinetic Date Typography */
+.kinetic-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.16em 0.28em;
+  font-size: clamp(3rem, 7.6vw, 7.4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  max-width: 1220px;
+}
+
+.date-token {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0.04em 0.06em;
+  color: var(--ink-ghost);
+  transform: translateY(10px) scale(0.96);
+  transition:
+    color 0.55s var(--ease-kinetic),
+    transform 0.65s var(--ease-spring),
+    opacity 0.5s var(--ease-kinetic);
+}
+
+/* Kinetic underline bar under each token */
+.date-token::after {
+  content: '';
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: -0.06em;
+  height: clamp(4px, 0.55vw, 7px);
+  border-radius: 999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.55s var(--ease-kinetic), opacity 0.4s;
+  opacity: 0;
+}
+
+/* Subtle floating step tag above active token */
+.date-token-tag {
+  position: absolute;
+  top: -1.65rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-kinetic), transform 0.45s var(--ease-spring);
+}
+
+/* State: Already read */
+.date-token.is-passed {
+  color: var(--ink);
+  opacity: 0.72;
+  transform: translateY(0) scale(1);
+}
+
+/* State: Currently highlighted kinetic beat */
+.date-token.is-active {
+  color: var(--ink);
+  opacity: 1;
+  transform: translateY(-8px) scale(1.06);
+}
+
+.date-token.is-active::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.date-token.is-active .date-token-tag {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* State: Full sentence read-aloud wave */
+.date-token.is-all {
+  color: var(--ink);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  animation: kineticWave 0.75s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.date-token.is-all::after {
+  transform: scaleX(1);
+  opacity: 0.25;
+}
+
+@keyframes kineticWave {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-12px) scale(1.05); color: var(--accent); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.date-token-comma {
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+/* Beat Progress Dots */
+.date-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.beat-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.beat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--hairline);
+  transition: width 0.4s var(--ease-spring), background-color 0.35s var(--ease-kinetic);
+}
+
+.beat-dot.is-passed {
+  background: var(--ink-muted);
+}
+
+.beat-dot.is-active {
+  width: 28px;
+  background: var(--accent);
+}
+
+.beat-dot-all.is-active {
+  width: 36px;
+}
+
+.hint-text {
+  font-size: 13px;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.hint-text kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  margin: 0 2px;
+}
+
+/* Bottom Scroll Cue */
+.scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+  padding: 8px 16px;
+  transition: color 0.3s, transform 0.3s var(--ease-spring);
+}
+
+.scroll-cue:hover {
+  color: var(--ink);
+  transform: translateY(2px);
+}
+
+.scroll-arrow {
+  width: 18px;
+  height: 18px;
+  animation: gentleBounce 2.2s ease-in-out infinite;
+}
+
+@keyframes gentleBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ==========================================================================
+   SECTION 02 · STUDENTS' BIRTHDAYS
+   ========================================================================== */
+.slide-birthdays {
+  justify-content: space-between;
+  padding: 84px 56px 36px;
+}
+
+.bday-header {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.bday-meta,
+.bday-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meta-sep {
+  opacity: 0.4;
+}
+
+.text-toggle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  transition: all 0.25s var(--ease-kinetic);
+}
+
+.text-toggle:hover,
+.text-toggle.is-sheet {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.bday-counter {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Main Stage */
+.bday-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.15fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 84px);
+  padding: 20px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bday-stage.is-sheet-mode {
+  grid-template-columns: minmax(360px, 1.25fr) minmax(280px, 0.85fr);
+}
+
+/* Chibi Character Column */
+.chibi-column {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.chibi-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: min(62vh, 560px);
+}
+
+.chibi-aura {
+  position: absolute;
+  width: clamp(240px, 32vw, 410px);
+  height: clamp(240px, 32vw, 410px);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--student-accent, var(--accent)) 0%, transparent 70%);
+  opacity: 0.14;
+  filter: blur(18px);
+  transition: background 0.6s var(--ease-kinetic), transform 0.6s var(--ease-spring);
+  pointer-events: none;
+}
+
+.chibi-img {
+  position: relative;
+  z-index: 2;
+  max-height: min(58vh, 520px);
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 28px var(--shadow-ground));
+  animation: chibiFloat 4.2s ease-in-out infinite;
+  transition: transform 0.55s var(--ease-spring), opacity 0.35s var(--ease-kinetic);
+}
+
+.bday-stage.is-sheet-mode .chibi-img {
+  border-radius: 20px;
+  max-height: min(52vh, 460px);
+  animation: none;
+  box-shadow: 0 24px 48px var(--shadow-ground);
+}
+
+.bday-stage.is-sheet-mode .chibi-shadow {
+  opacity: 0;
+}
+
+.chibi-shadow {
+  position: absolute;
+  bottom: -10px;
+  width: 150px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--shadow-ground);
+  filter: blur(8px);
+  z-index: 1;
+  animation: shadowFloat 4.2s ease-in-out infinite;
+  transition: opacity 0.3s;
+}
+
+@keyframes chibiFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shadowFloat {
+  0%, 100% { transform: scaleX(1); opacity: 0.7; }
+  50% { transform: scaleX(0.86); opacity: 0.42; }
+}
+
+/* Entrance Kinetic Transitions */
+.chibi-img.is-entering {
+  animation: chibiEnter 0.65s var(--ease-spring) both, chibiFloat 4.2s ease-in-out 0.65s infinite;
+}
+
+.bday-stage.is-sheet-mode .chibi-img.is-entering {
+  animation: chibiEnter 0.55s var(--ease-kinetic) both;
+}
+
+@keyframes chibiEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chibi-img.is-boing {
+  animation: chibiBoing 0.5s var(--ease-spring) both, chibiFloat 4.2s ease-in-out 0.5s infinite;
+}
+
+@keyframes chibiBoing {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.09, 0.91) translateY(6px); }
+  60% { transform: scale(0.95, 1.06) translateY(-14px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+
+/* Typography Column */
+.bday-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.bday-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.bday-badge[hidden] {
+  display: none;
+}
+
+.badge-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: breatheDot 1.6s ease-in-out infinite;
+}
+
+.bday-prompt {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.1vw, 14px);
+  letter-spacing: 0.24em;
+  color: var(--ink-muted);
+}
+
+.student-name {
+  font-size: clamp(3.2rem, 6.4vw, 6.2rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.bday-rule {
+  width: 72px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--student-accent, var(--accent));
+  transform-origin: left center;
+}
+
+.student-birthday {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.24em;
+  font-size: clamp(2.4rem, 4.8vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.bday-month {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.16em;
+  color: var(--ink);
+}
+
+.bday-day {
+  color: var(--student-accent, var(--accent));
+  font-weight: 800;
+}
+
+/* Staggered Text Kinetic Reveal */
+.bday-info.is-entering .student-name {
+  animation: textSlideUp 0.55s var(--ease-kinetic) both;
+}
+
+.bday-info.is-entering .bday-rule {
+  animation: ruleGrow 0.6s var(--ease-kinetic) 0.08s both;
+}
+
+.bday-info.is-entering .bday-month {
+  animation: textSlideUp 0.55s var(--ease-kinetic) 0.12s both;
+}
+
+.bday-info.is-entering .bday-day {
+  animation: textPop 0.6s var(--ease-spring) 0.2s both;
+}
+
+@keyframes textSlideUp {
+  0% { opacity: 0; transform: translateY(22px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes textPop {
+  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ruleGrow {
+  0% { transform: scaleX(0); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+/* Bottom Navigation Dock */
+.bday-footer {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.nav-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--bg-elevated);
+  transition: transform 0.28s var(--ease-spring), background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.nav-circle:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  transform: scale(1.08);
+}
+
+.nav-circle:active {
+  transform: scale(0.96);
+}
+
+.nav-circle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bday-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-dot {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  transition: all 0.3s var(--ease-spring);
+}
+
+.student-dot:hover {
+  color: var(--ink);
+  border-color: var(--hairline);
+}
+
+.student-dot.is-active {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  padding: 0 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Adjustments
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .topbar {
+    padding: 16px 20px;
+  }
+
+  .brand-label {
+    display: none;
+  }
+
+  .slide {
+    padding: 80px 24px 36px;
+  }
+
+  .bday-stage,
+  .bday-stage.is-sheet-mode {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .bday-info {
+    align-items: center;
+  }
+
+  .chibi-img {
+    max-height: 34vh;
+  }
+
+  .side-rail {
+    display: none;
+  }
+}
