@@ -33,23 +33,17 @@
       <button class="pill is-active" data-target="section-date" type="button">
         <span class="pill-num">01</span><span>Date</span>
       </button>
-      <button class="pill" data-target="section-days" type="button">
-        <span class="pill-num">02</span><span>Days</span>
-      </button>
-      <button class="pill" data-target="section-months" type="button">
-        <span class="pill-num">03</span><span>Months</span>
-      </button>
-      <button class="pill" data-target="section-ordinals" type="button">
-        <span class="pill-num">04</span><span>1st–31st</span>
+      <button class="pill" data-target="section-review" type="button">
+        <span class="pill-num">02</span><span>Review</span>
       </button>
       <button class="pill" data-target="section-birthdays" type="button">
-        <span class="pill-num">05</span><span>Birthdays</span>
+        <span class="pill-num">03</span><span>Birthdays</span>
       </button>
       <button class="pill" data-target="section-weather" type="button">
-        <span class="pill-num">06</span><span>Weather</span>
+        <span class="pill-num">04</span><span>Weather</span>
       </button>
       <button class="pill" data-target="section-colors" type="button">
-        <span class="pill-num">07</span><span>Colors</span>
+        <span class="pill-num">05</span><span>Colors</span>
       </button>
     </nav>
 
@@ -114,7 +108,7 @@
       </div>
 
       <button class="scroll-cue" data-scroll-to="1" type="button">
-        <span>02 · DAYS OF THE WEEK</span>
+        <span>02 · WORD REVIEW WALL</span>
         <svg class="scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 5v14M6 13l6 6 6-6" />
         </svg>
@@ -122,122 +116,87 @@
     </section>
 
     <!-- ============================================================
-         SECTION 02 · DAYS OF THE WEEK (CHIBI LINEUP + KINETIC CARDS)
+         SECTION 02 · 3-PANEL WORD REVIEW WALL (DAYS | MONTHS | 1ST-31ST)
          ============================================================ -->
-    <section class="slide slide-days" id="section-days" data-section="1">
+    <section class="slide slide-review" id="section-review" data-section="1">
       <div class="section-header">
         <div class="section-meta">
-          <span class="meta-tag">02 · DAYS OF THE WEEK</span>
+          <span class="meta-tag">02 · WORD REVIEW</span>
           <span class="meta-sep">/</span>
-          <span>SUNDAY — SATURDAY</span>
+          <span id="review-readout">Click any day, month, or date to highlight &amp; read together</span>
         </div>
         <div class="section-tools">
-          <span class="meta-hint">Click a day or press <kbd>Space</kbd></span>
+          <button class="text-toggle" id="review-reset-focus" type="button" hidden>Show All 3</button>
         </div>
       </div>
 
-      <div class="days-stage">
-        <div class="days-spotlight" id="days-spotlight">
-          <span class="spotlight-tag" id="day-today-tag" hidden>TODAY</span>
-          <h2 class="days-active-word" id="day-active-word">Sunday</h2>
-          <p class="days-active-cue" id="day-active-cue">Sunny Rest Day</p>
-        </div>
-
-        <div class="days-visual-wrap">
-          <img
-            src="assets/calendar/days_strip.jpg"
-            alt="Class chibi characters for Sunday through Saturday"
-            class="days-strip-img"
-            draggable="false"
-          />
-        </div>
-
-        <div class="days-grid" id="days-grid" role="tablist" aria-label="Days of the week"></div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         SECTION 03 · MONTHS, SEASONS, HOLIDAYS & VACATIONS
-         ============================================================ -->
-    <section class="slide slide-months" id="section-months" data-section="2">
-      <div class="section-header">
-        <div class="section-meta">
-          <span class="meta-tag">03 · MONTHS &amp; SEASONS</span>
-          <span class="meta-sep">/</span>
-          <span>HOLIDAYS · VACATIONS · BIRTHDAYS</span>
-        </div>
-        <div class="season-tabs" id="season-tabs" role="tablist" aria-label="Seasons"></div>
-      </div>
-
-      <div class="months-layout">
-        <!-- Left: Class Chibi Season Visual + Active Month Spotlight -->
-        <div class="months-left">
-          <div class="season-art-card">
-            <img id="season-art-img" class="season-art-img" src="assets/calendar/season_winter.jpg" alt="Seasonal class chibi illustration" draggable="false" />
-          </div>
-
-          <div class="month-detail" id="month-detail">
-            <div class="month-detail-top">
-              <span class="season-pill" id="month-season-pill">WINTER</span>
-              <span class="vacation-pill" id="month-vacation-pill" hidden>Winter Vacation</span>
+      <div class="review-wall" id="review-wall">
+        <!-- PANEL 1: DAYS OF THE WEEK -->
+        <article class="review-panel panel-days" data-panel="days">
+          <header class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-kicker">01</span>
+              <h2 class="panel-title">Days of the Week</h2>
             </div>
-            <h2 class="month-detail-name" id="month-detail-name">December</h2>
-            <div class="month-highlights" id="month-highlights"></div>
-            <div class="month-birthdays" id="month-birthdays" hidden></div>
-          </div>
-        </div>
+            <button class="panel-zoom-btn" data-zoom="days" type="button" title="Zoom Days panel">⤢</button>
+          </header>
+          <div class="review-days-list" id="review-days-list"></div>
+        </article>
 
-        <!-- Right: 3x4 Kinetic Months Grid -->
-        <div class="months-grid" id="months-grid" aria-label="12 months of the year"></div>
+        <!-- PANEL 2: MONTHS OF THE YEAR (WITH CHIBI SEASONS + HOLIDAYS/VACATIONS) -->
+        <article class="review-panel panel-months" data-panel="months">
+          <header class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-kicker">02</span>
+              <h2 class="panel-title">Months of the Year</h2>
+            </div>
+            <button class="panel-zoom-btn" data-zoom="months" type="button" title="Zoom Months panel">⤢</button>
+          </header>
+
+          <!-- Compact Seasonal Chibi Showcase Strip -->
+          <div class="review-season-banner" id="review-season-banner">
+            <img id="review-season-img" class="review-season-img" src="assets/calendar/season_winter.jpg" alt="Seasonal class chibi characters" draggable="false" />
+            <div class="review-season-copy">
+              <div class="review-season-tags">
+                <span class="season-pill" id="review-season-pill">WINTER</span>
+                <span class="vacation-pill" id="review-vacation-pill" hidden>Winter Vacation</span>
+              </div>
+              <div class="review-month-active" id="review-month-active">December</div>
+              <div class="review-month-events" id="review-month-events">Christmas (Dec 25) · Winter Break Starts!</div>
+            </div>
+          </div>
+
+          <div class="review-months-grid" id="review-months-grid"></div>
+        </article>
+
+        <!-- PANEL 3: ORDINAL NUMBERS (1ST - 31ST, 2 COLUMNS) -->
+        <article class="review-panel panel-ordinals" data-panel="ordinals">
+          <header class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-kicker">03</span>
+              <h2 class="panel-title">Ordinal Numbers</h2>
+            </div>
+            <div class="panel-head-right">
+              <img src="assets/calendar/ordinals_guide.jpg" alt="Tae-hyung and Ha-Som" class="panel-mini-chibi" draggable="false" />
+              <button class="panel-zoom-btn" data-zoom="ordinals" type="button" title="Zoom Ordinal Numbers panel">⤢</button>
+            </div>
+          </header>
+
+          <div class="review-ordinals-cols">
+            <div class="review-ord-col" id="review-ord-col-1"></div>
+            <div class="review-ord-col" id="review-ord-col-2"></div>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- ============================================================
-         SECTION 04 · ORDINAL NUMBERS (1ST — 31ST)
+         SECTION 03 · STUDENTS' BIRTHDAYS (DAILY SEEDED RANDOM ORDER)
          ============================================================ -->
-    <section class="slide slide-ordinals" id="section-ordinals" data-section="3">
+    <section class="slide slide-birthdays" id="section-birthdays" data-section="2">
       <div class="section-header">
         <div class="section-meta">
-          <span class="meta-tag">04 · ORDINAL NUMBERS</span>
-          <span class="meta-sep">/</span>
-          <span>1ST — 31ST · READING DATES</span>
-        </div>
-        <div class="section-tools">
-          <span class="tricky-legend"><span class="tricky-dot"></span> Watch the spelling!</span>
-        </div>
-      </div>
-
-      <div class="ordinals-layout">
-        <!-- Left: Chibi Guide + Giant Pronunciation Spotlight -->
-        <div class="ordinals-left">
-          <div class="ordinal-spotlight" id="ordinal-spotlight">
-            <span class="ordinal-today-tag" id="ordinal-today-tag" hidden>TODAY'S DATE</span>
-            <div class="ordinal-big-num" id="ordinal-big-num">19<sup>th</sup></div>
-            <div class="ordinal-big-word" id="ordinal-big-word">nineteenth</div>
-          </div>
-
-          <div class="ordinals-art-wrap">
-            <img
-              src="assets/calendar/ordinals_guide.jpg"
-              alt="Tae-hyung and Ha-Som chibi characters pointing to ordinal numbers"
-              class="ordinals-art-img"
-              draggable="false"
-            />
-          </div>
-        </div>
-
-        <!-- Right: Crisp 1st - 31st Interactive Grid -->
-        <div class="ordinals-grid" id="ordinals-grid" aria-label="Ordinal numbers 1st to 31st"></div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         SECTION 05 · STUDENTS' BIRTHDAYS (DAILY SEEDED RANDOM ORDER)
-         ============================================================ -->
-    <section class="slide slide-birthdays" id="section-birthdays" data-section="4">
-      <div class="section-header">
-        <div class="section-meta">
-          <span class="meta-tag">05 · BIRTHDAYS</span>
+          <span class="meta-tag">03 · BIRTHDAYS</span>
           <span class="meta-sep">/</span>
           <span class="meta-seed" id="daily-seed-label">TODAY'S ORDER</span>
         </div>
@@ -295,10 +254,10 @@
     <!-- ============================================================
          SECTION 06 · WEATHER (PHOTOREALISTIC KINETIC SHOWCASE)
          ============================================================ -->
-    <section class="slide slide-weather" id="section-weather" data-section="5">
+    <section class="slide slide-weather" id="section-weather" data-section="3">
       <div class="section-header">
         <div class="section-meta">
-          <span class="meta-tag">06 · WEATHER</span>
+          <span class="meta-tag">04 · WEATHER</span>
           <span class="meta-sep">/</span>
           <span>HOW'S THE WEATHER TODAY?</span>
         </div>
@@ -342,10 +301,10 @@
     <!-- ============================================================
          SECTION 07 · COLORS CHART (SLIDE -> WORD -> WORD + COLOR)
          ============================================================ -->
-    <section class="slide slide-colors" id="section-colors" data-section="6">
+    <section class="slide slide-colors" id="section-colors" data-section="4">
       <div class="section-header">
         <div class="section-meta">
-          <span class="meta-tag">07 · COLORS</span>
+          <span class="meta-tag">05 · COLORS</span>
           <span class="meta-sep">/</span>
           <span>RANDOM ORDER · 3-STEP REVEAL</span>
         </div>

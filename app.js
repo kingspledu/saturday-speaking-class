@@ -145,217 +145,148 @@
   renderDateStep(0);
 
   /* ========================================================================
-     3. Section 02 — Days of the Week
+     3. Section 02 — 3-Panel Word Review Wall (Days | Months | 1st-31st)
      ======================================================================== */
   const daysData = window.CLASS_DAYS || [];
-  const daysGridEl = document.getElementById('days-grid');
-  const daysSpotlight = document.getElementById('days-spotlight');
-  const dayActiveWord = document.getElementById('day-active-word');
-  const dayActiveCue = document.getElementById('day-active-cue');
-  const dayTodayTag = document.getElementById('day-today-tag');
-
-  let activeDayIdx = now.getDay();
-
-  const dayCardEls = daysData.map((d) => {
-    const btn = document.createElement('button');
-    btn.className = 'day-card';
-    btn.type = 'button';
-    btn.style.setProperty('--day-accent', d.accent);
-    const isToday = d.index === now.getDay();
-    btn.innerHTML =
-      (isToday ? `<span class="day-card-today">TODAY</span>` : '') +
-      `<span class="day-card-short">${d.short}</span>` +
-      `<span class="day-card-name">${d.name}</span>`;
-    btn.addEventListener('click', () => renderDay(d.index));
-    daysGridEl.appendChild(btn);
-    return btn;
-  });
-
-  function renderDay(idx) {
-    if (!daysData.length) return;
-    activeDayIdx = ((idx % daysData.length) + daysData.length) % daysData.length;
-    const d = daysData[activeDayIdx];
-
-    daysSpotlight.style.setProperty('--day-accent', d.accent);
-    daysSpotlight.classList.remove('is-popping');
-    void daysSpotlight.offsetWidth;
-    daysSpotlight.classList.add('is-popping');
-
-    dayActiveWord.textContent = d.name;
-    dayActiveCue.textContent = d.cue;
-    dayTodayTag.hidden = d.index !== now.getDay();
-
-    dayCardEls.forEach((el, i) => el.classList.toggle('is-active', i === activeDayIdx));
-  }
-
-  renderDay(activeDayIdx);
-
-  /* ========================================================================
-     4. Section 03 — Months, Seasons, Holidays & Vacations
-     ======================================================================== */
   const seasonsMap = window.CLASS_SEASONS || {};
   const monthsData = window.CLASS_MONTHS || [];
-  const seasonTabsEl = document.getElementById('season-tabs');
-  const monthsGridEl = document.getElementById('months-grid');
-  const seasonArtImg = document.getElementById('season-art-img');
-  const monthDetailEl = document.getElementById('month-detail');
-  const monthSeasonPill = document.getElementById('month-season-pill');
-  const monthVacationPill = document.getElementById('month-vacation-pill');
-  const monthDetailName = document.getElementById('month-detail-name');
-  const monthHighlightsEl = document.getElementById('month-highlights');
-  const monthBirthdaysEl = document.getElementById('month-birthdays');
+  const ordinalsData = window.CLASS_ORDINALS || [];
 
-  let activeMonthIdx = now.getMonth(); // 0..11
-  let currentSeasonId = '';
+  const reviewWall = document.getElementById('review-wall');
+  const reviewReadout = document.getElementById('review-readout');
+  const reviewResetFocus = document.getElementById('review-reset-focus');
+  const reviewDaysList = document.getElementById('review-days-list');
+  const reviewMonthsGrid = document.getElementById('review-months-grid');
+  const reviewSeasonImg = document.getElementById('review-season-img');
+  const reviewSeasonPill = document.getElementById('review-season-pill');
+  const reviewVacationPill = document.getElementById('review-vacation-pill');
+  const reviewMonthActive = document.getElementById('review-month-active');
+  const reviewMonthEvents = document.getElementById('review-month-events');
+  const reviewOrdCol1 = document.getElementById('review-ord-col-1');
+  const reviewOrdCol2 = document.getElementById('review-ord-col-2');
+  const reviewPanels = Array.from(document.querySelectorAll('.review-panel'));
+  const zoomBtns = Array.from(document.querySelectorAll('.panel-zoom-btn'));
 
-  // Preload 4 seasonal chibi illustrations
+  let activeDayIdx = now.getDay();
+  let activeMonthIdx = now.getMonth();
+  let activeOrdinalIdx = Math.min(Math.max(now.getDate() - 1, 0), 30);
+  let zoomedPanel = null;
+
   Object.values(seasonsMap).forEach((s) => {
     const img = new Image();
     img.src = s.image;
   });
 
-  // Season filter pills
-  const seasonOrder = ['spring', 'summer', 'fall', 'winter'];
-  const seasonTabEls = {};
-  seasonOrder.forEach((sid) => {
-    const s = seasonsMap[sid];
-    if (!s) return;
-    const btn = document.createElement('button');
-    btn.className = 'season-tab';
-    btn.type = 'button';
-    btn.textContent = s.label;
-    btn.style.setProperty('--season-accent', s.accent);
-    btn.addEventListener('click', () => {
-      // Jump to the first month of this season
-      const firstMonthNum = s.months[0];
-      renderMonth(firstMonthNum - 1);
-    });
-    seasonTabsEl.appendChild(btn);
-    seasonTabEls[sid] = btn;
-  });
-
-  // Helper: find active students whose birthday is in monthNum (1..12)
-  function getBirthdaysInMonth(monthNum) {
-    return activeStudents
-      .filter((st) => st.month === monthNum)
-      .sort((a, b) => a.day - b.day);
+  function updateReviewReadout() {
+    const d = daysData[activeDayIdx];
+    const m = monthsData[activeMonthIdx];
+    const o = ordinalsData[activeOrdinalIdx];
+    if (d && m && o) {
+      reviewReadout.textContent = `${d.name}, ${m.name} ${o.short} (${o.word})`;
+    }
   }
 
-  // Build 12 month cards
-  const monthCardEls = monthsData.map((m, idx) => {
-    const s = seasonsMap[m.season] || {};
-    const bdays = getBirthdaysInMonth(m.num);
+  // Panel 1: 7 Days of the Week bars with cropped chibi avatars
+  const rDayEls = daysData.map((d) => {
     const btn = document.createElement('button');
-    btn.className = 'month-card';
+    btn.className = 'rday-bar';
     btn.type = 'button';
-    btn.style.setProperty('--m-accent', s.accent || 'var(--accent)');
+    btn.style.setProperty('--d-accent', d.accent);
+    const isToday = d.index === now.getDay();
     btn.innerHTML =
-      `<div class="month-card-top"><span>${String(m.num).padStart(2, '0')}</span><span>${(s.label || '').toUpperCase()}</span></div>` +
-      `<div class="month-card-name">${m.name}</div>` +
-      `<div class="month-card-sub">${m.highlights[0] || ''}</div>` +
-      `<div class="month-card-badges">` +
-      (m.vacation ? `<span class="mini-dot" title="${m.vacation}"></span>` : '') +
-      (bdays.length ? `<span class="mini-bday-tag">🎂 ${bdays.map((b) => b.name).join(', ')}</span>` : '') +
-      `</div>`;
-    btn.addEventListener('click', () => renderMonth(idx));
-    monthsGridEl.appendChild(btn);
+      `<img class="rday-avatar" src="assets/calendar/day_${d.index}.jpg" alt="${d.name}" draggable="false" />` +
+      `<span class="rday-name">${d.name}</span>` +
+      (isToday ? `<span class="rday-today">TODAY</span>` : '');
+    btn.addEventListener('click', () => selectReviewDay(d.index));
+    reviewDaysList.appendChild(btn);
     return btn;
   });
 
-  function renderMonth(idx) {
-    if (!monthsData.length) return;
+  function selectReviewDay(idx) {
+    activeDayIdx = ((idx % daysData.length) + daysData.length) % daysData.length;
+    rDayEls.forEach((el, i) => el.classList.toggle('is-active', i === activeDayIdx));
+    updateReviewReadout();
+  }
+
+  // Panel 2: 12 Months 3x4 grid + Seasonal chibi banner
+  const rMonthEls = monthsData.map((m, idx) => {
+    const s = seasonsMap[m.season] || {};
+    const btn = document.createElement('button');
+    btn.className = 'rmonth-cell';
+    btn.type = 'button';
+    btn.style.setProperty('--m-accent', s.accent || 'var(--accent)');
+    btn.innerHTML =
+      `<span class="rmonth-name">${m.name}</span>` +
+      `<span class="rmonth-tag">${m.highlights[0] || ''}</span>`;
+    btn.addEventListener('click', () => selectReviewMonth(idx));
+    reviewMonthsGrid.appendChild(btn);
+    return btn;
+  });
+
+  function selectReviewMonth(idx) {
     activeMonthIdx = ((idx % monthsData.length) + monthsData.length) % monthsData.length;
     const m = monthsData[activeMonthIdx];
     const s = seasonsMap[m.season] || {};
 
-    monthDetailEl.style.setProperty('--season-accent', s.accent || 'var(--accent)');
-    monthDetailEl.classList.remove('is-popping');
-    void monthDetailEl.offsetWidth;
-    monthDetailEl.classList.add('is-popping');
-
-    monthSeasonPill.textContent = (s.label || m.season).toUpperCase();
-    monthVacationPill.textContent = m.vacation || '';
-    monthVacationPill.hidden = !m.vacation;
-    monthDetailName.textContent = m.name;
-
-    monthHighlightsEl.innerHTML = m.highlights
-      .map((h) => `<span class="highlight-chip">${h}</span>`)
-      .join('');
-
-    const bdays = getBirthdaysInMonth(m.num);
-    if (bdays.length) {
-      monthBirthdaysEl.hidden = false;
-      monthBirthdaysEl.textContent =
-        'CLASS BIRTHDAYS · ' +
-        bdays.map((b) => `${b.name} (${b.birthdayText.split(' ')[1]})`).join(' · ');
-    } else {
-      monthBirthdaysEl.hidden = true;
+    reviewSeasonPill.textContent = (s.label || m.season).toUpperCase();
+    reviewSeasonPill.style.setProperty('--season-accent', s.accent || 'var(--accent)');
+    reviewVacationPill.textContent = m.vacation || '';
+    reviewVacationPill.hidden = !m.vacation;
+    reviewMonthActive.textContent = m.name;
+    reviewMonthEvents.textContent = m.highlights.join(' · ');
+    if (s.image && reviewSeasonImg.getAttribute('src') !== s.image) {
+      reviewSeasonImg.src = s.image;
     }
 
-    // Crossfade seasonal chibi illustration when season changes
-    if (currentSeasonId !== m.season && s.image) {
-      currentSeasonId = m.season;
-      seasonArtImg.classList.remove('is-switching');
-      void seasonArtImg.offsetWidth;
-      seasonArtImg.src = s.image;
-      seasonArtImg.alt = `${s.label} class chibi illustration`;
-      seasonArtImg.classList.add('is-switching');
-    }
-
-    Object.entries(seasonTabEls).forEach(([sid, el]) => {
-      el.classList.toggle('is-active', sid === m.season);
-    });
-
-    monthCardEls.forEach((el, i) => el.classList.toggle('is-active', i === activeMonthIdx));
+    rMonthEls.forEach((el, i) => el.classList.toggle('is-active', i === activeMonthIdx));
+    updateReviewReadout();
   }
 
-  renderMonth(activeMonthIdx);
-
-  /* ========================================================================
-     5. Section 04 — Ordinal Numbers (1st — 31st)
-     ======================================================================== */
-  const ordinalsData = window.CLASS_ORDINALS || [];
-  const ordinalsGridEl = document.getElementById('ordinals-grid');
-  const ordinalSpotlight = document.getElementById('ordinal-spotlight');
-  const ordinalTodayTag = document.getElementById('ordinal-today-tag');
-  const ordinalBigNum = document.getElementById('ordinal-big-num');
-  const ordinalBigWord = document.getElementById('ordinal-big-word');
-
-  let activeOrdinalIdx = Math.min(Math.max(now.getDate() - 1, 0), 30);
-
-  const ordCellEls = ordinalsData.map((o, idx) => {
+  // Panel 3: 1st-16th (left) and 17th-31st (right)
+  const rOrdEls = ordinalsData.map((o, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'ord-cell' + (o.tricky ? ' is-tricky' : '') + (o.num === now.getDate() ? ' is-today' : '');
+    btn.className = 'rord-row' + (o.tricky ? ' is-tricky' : '') + (o.num === now.getDate() ? ' is-today' : '');
     btn.type = 'button';
     btn.innerHTML =
-      `<span class="ord-num">${o.short}</span>` +
-      `<span class="ord-word">${o.word}</span>` +
-      (o.tricky ? `<span class="ord-tricky-dot" aria-hidden="true"></span>` : '');
-    btn.addEventListener('click', () => renderOrdinal(idx));
-    ordinalsGridEl.appendChild(btn);
+      `<span class="rord-num">${o.short}</span>` +
+      `<span class="rord-dash">—</span>` +
+      `<span class="rord-word">${o.word}</span>`;
+    btn.addEventListener('click', () => selectReviewOrdinal(idx));
+    if (idx < 16) reviewOrdCol1.appendChild(btn);
+    else reviewOrdCol2.appendChild(btn);
     return btn;
   });
 
-  function renderOrdinal(idx) {
-    if (!ordinalsData.length) return;
+  function selectReviewOrdinal(idx) {
     activeOrdinalIdx = ((idx % ordinalsData.length) + ordinalsData.length) % ordinalsData.length;
-    const o = ordinalsData[activeOrdinalIdx];
-
-    ordinalSpotlight.classList.remove('is-popping');
-    void ordinalSpotlight.offsetWidth;
-    ordinalSpotlight.classList.add('is-popping');
-
-    ordinalTodayTag.hidden = o.num !== now.getDate();
-    ordinalBigNum.innerHTML = `${o.num}<sup>${o.suffix}</sup>`;
-    ordinalBigWord.textContent = o.word;
-
-    ordCellEls.forEach((el, i) => el.classList.toggle('is-active', i === activeOrdinalIdx));
+    rOrdEls.forEach((el, i) => el.classList.toggle('is-active', i === activeOrdinalIdx));
+    updateReviewReadout();
   }
 
-  renderOrdinal(activeOrdinalIdx);
+  // Zoom / unzoom any of the 3 panels
+  function setZoomedPanel(panelName) {
+    zoomedPanel = zoomedPanel === panelName ? null : panelName;
+    reviewWall.classList.toggle('is-zoomed', Boolean(zoomedPanel));
+    reviewResetFocus.hidden = !zoomedPanel;
+    reviewPanels.forEach((p) => {
+      p.hidden = Boolean(zoomedPanel) && p.dataset.panel !== zoomedPanel;
+    });
+    zoomBtns.forEach((b) => {
+      b.textContent = zoomedPanel === b.dataset.zoom ? '✕' : '⤢';
+    });
+  }
+
+  zoomBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setZoomedPanel(btn.dataset.zoom));
+  });
+  reviewResetFocus.addEventListener('click', () => setZoomedPanel(null));
+
+  selectReviewDay(activeDayIdx);
+  selectReviewMonth(activeMonthIdx);
+  selectReviewOrdinal(activeOrdinalIdx);
 
   /* ========================================================================
-     6. Section 05 — Students' Birthdays (Daily Seeded Random Order)
+     4. Section 03 — Students' Birthdays (Daily Seeded Random Order)
      ======================================================================== */
   const todayKey = getTodayKey(now);
   const dailyStudents = shuffleDaily(activeStudents, todayKey);
@@ -717,18 +648,19 @@
       e.preventDefault();
       const delta = nextKeys ? 1 : -1;
       if (activeSection === 0) renderDateStep(dateStep + delta);
-      else if (activeSection === 1) renderDay(activeDayIdx + delta);
-      else if (activeSection === 2) renderMonth(activeMonthIdx + delta);
-      else if (activeSection === 3) renderOrdinal(activeOrdinalIdx + delta);
-      else if (activeSection === 4) renderStudent(studentIndex + delta);
-      else if (activeSection === 5) {
+      else if (activeSection === 1) {
+        if (zoomedPanel === 'months') selectReviewMonth(activeMonthIdx + delta);
+        else if (zoomedPanel === 'ordinals') selectReviewOrdinal(activeOrdinalIdx + delta);
+        else selectReviewDay(activeDayIdx + delta);
+      } else if (activeSection === 2) renderStudent(studentIndex + delta);
+      else if (activeSection === 3) {
         if (weatherAskMode) {
           setWeatherAskMode(false);
           renderWeather(activeWeatherIdx);
         } else {
           renderWeather(activeWeatherIdx + delta);
         }
-      } else if (activeSection === 6 && !isColorsChartMode) {
+      } else if (activeSection === 4 && !isColorsChartMode) {
         if (delta > 0) advanceColorStep();
         else retreatColorStep();
       }
